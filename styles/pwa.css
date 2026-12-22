@@ -1470,3 +1470,80 @@ body.pwa-app[data-mode] .hdr .pwa-gear {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+/* ==================== iOS SAFARI OVERLAP FIX (v1.0.1) ====================
+   The XENEON widget is a fixed-height canvas, so widget.css lets flex/grid children shrink
+   (flex: 1 1 0, min-height: 0, grid rows minmax(0, 1fr)). In the PWA the page scrolls and
+   panels size to their content, so those children collapsed and their cards spilled over the
+   next section (iPhone portrait Overview: Equipped Loadout / Quick Use / Backpack).
+   Fix: let those children keep their content height; never shrink below content. */
+@media (max-width: 1023px), (max-height: 560px) {
+  /* Overview: Equipped Loadout + Quick Use grids collapsed to ~16px tall */
+  body.pwa-app .main #equipBody .equip,
+  body.pwa-app .main #equipBody .quick {
+    flex: 0 0 auto !important;
+    min-height: auto !important;
+    height: auto !important;
+    grid-auto-rows: auto !important;
+  }
+  body.pwa-app .main #equipBody .equip .slot { min-height: 46px; }
+  body.pwa-app .main #equipBody .quick .slot { min-height: 40px; }
+  body.pwa-app .main #pEquip,
+  body.pwa-app .main #equipBody { height: auto !important; min-height: auto !important; flex-shrink: 0 !important; }
+
+  /* Backpack grid rows were minmax(0, 1fr) sized from a collapsed panel */
+  body.pwa-app .main #bagGrid { grid-template-rows: none !important; grid-auto-rows: auto !important; align-content: start; flex-shrink: 0 !important; height: auto !important; }
+  body.pwa-app .main #bagGrid .slot { min-height: 40px; }
+  body.pwa-app .main #pBag { height: auto !important; flex-shrink: 0 !important; }
+
+  /* Panels & bodies: don't shrink below their content */
+  body.pwa-app .main .panel,
+  body.pwa-app .main .pbody,
+  body.pwa-app .main #sideFull { flex-shrink: 0 !important; }
+  body.pwa-app .main .slot { overflow: hidden; }
+
+  /* v1.0.1b: Safe Pocket / Loot List / Tracked Resources kept widget flex-basis percentages
+     (flex: 0 0 22%, 0 0 36%) sized from the fixed side column, so each panel was shorter than
+     its rows and the rows spilled over the next panel's header (WebKit + Chromium, iPhone portrait). */
+  body.pwa-app .main #sideFull > .panel,
+  body.pwa-app .main #pSafe,
+  body.pwa-app .main #pWish,
+  body.pwa-app .main #pCheck {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+  }
+  body.pwa-app .main #sideFull > .panel > .pbody {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+  }
+
+  /* Loot List tab tiles (.wrow { flex: 1 1 0 }) */
+  /* flex-basis 0 on .wrow collapsed each Loot List / Tracked row to ~15px: reset the basis too */
+  body.pwa-app .main #wishList .wrow,
+  body.pwa-app .main #checkList .trow,
+  body.pwa-app .main #pWish .wrow,
+  body.pwa-app .main #pCheck .trow {
+    flex: 0 0 auto !important;
+    min-height: 44px !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  body.pwa-app .main #wishList,
+  body.pwa-app .main #checkList { height: auto !important; max-height: none !important; overflow: visible !important; }
+
+  /* Loot List tab: side column kept a fixed widget width and ran past the right edge on narrow phones */
+  body.pwa-app .main > .cSide,
+  body.pwa-app .main #sideFull { max-width: 100% !important; min-width: 0 !important; }
+  body.pwa-app[data-view="wishlist"] .main #sideFull { width: 100% !important; }
+}
+
+/* iPad portrait Overview: Loot List sits in a half-width column; its "+ Add" button was clipped by the header */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 561px) {
+  body.pwa-app .main #pWish > h2,
+  body.pwa-app .main #pCheck > h2 { flex-wrap: wrap !important; row-gap: 4px; overflow: visible !important; }
+  body.pwa-app .main #pWish > h2 .act { flex: 0 0 auto; }
+}

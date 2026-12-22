@@ -1,5 +1,5 @@
 /* ARC Raiders Tracker PWA Service Worker */
-const CACHE_NAME = "arc-raiders-pwa-v1.0.0";
+const CACHE_NAME = "arc-raiders-pwa-v1.0.1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -56,6 +56,10 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         }).catch(() => cached);
+        // v1.0.1: pages, CSS and JS are network-first so an installed Home Screen app
+        // picks up layout fixes right away; the cache is only used when offline.
+        const fresh = req.mode === "navigate" || /\.(html|css|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
+        if (fresh) return net.then((res) => res || cached);
         return cached || net;
       })
     );
