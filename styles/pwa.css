@@ -1,0 +1,1472 @@
+/* ARC Raiders Tracker — Responsive iPhone & iPad PWA Stylesheet */
+:root {
+  --pwa-bg: #0c0f13;
+  --pwa-card: #131820;
+  --pwa-card2: #171d27;
+  --pwa-border: rgba(255, 255, 255, 0.09);
+  --pwa-amber: #f28c28;
+  --pwa-green: #22d37c;
+  --pwa-blue: #38bdf8;
+  --pwa-red: #ef4444;
+  --pwa-text: #f3ede0;
+  --pwa-muted: #93a0b4;
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+}
+
+html, body.pwa-app {
+  height: auto !important;
+  min-height: 100dvh;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  background: var(--pwa-bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.pwa-app #app {
+  height: auto !important;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: visible !important;
+  padding-top: var(--sat);
+  padding-left: var(--sal);
+  padding-right: var(--sar);
+}
+
+body.pwa-app .stripes {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+}
+
+/* Header & Gear button */
+body.pwa-app .hdr {
+  position: sticky;
+  top: var(--sat);
+  z-index: 40;
+  background: rgba(12, 15, 19, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--pwa-border);
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 8px 12px;
+  min-height: 52px;
+}
+
+body.pwa-app .brand .logo {
+  height: 24px;
+  width: auto;
+  display: block;
+}
+
+.pwa-gear {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--pwa-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--pwa-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.pwa-gear:hover, .pwa-gear:active {
+  background: rgba(242, 140, 40, 0.14);
+  border-color: rgba(242, 140, 40, 0.5);
+  color: var(--pwa-amber);
+}
+
+/* Pull-to-refresh bar */
+.ptr-bar {
+  position: fixed;
+  top: calc(var(--sat) + 4px);
+  left: 50%;
+  margin-left: -95px;
+  width: 190px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(20, 26, 35, 0.96);
+  border: 1px solid rgba(242, 140, 40, 0.45);
+  color: var(--pwa-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-56px);
+  transition: opacity 0.18s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.ptr-bar.active, .ptr-bar.syncing { opacity: 1; }
+.ptr-bar.ready { border-color: var(--pwa-green); color: var(--pwa-green); }
+.ptr-bar.syncing .ptr-spin { animation: pwaSpin 0.8s linear infinite; }
+@keyframes pwaSpin { to { transform: rotate(360deg); } }
+
+/* First-launch Onboarding Banner */
+.pwa-onboard {
+  margin: 10px 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(242, 140, 40, 0.14), rgba(19, 24, 32, 0.96));
+  border: 1px solid rgba(242, 140, 40, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pwa-onboard.hidden { display: none !important; }
+.ob-text { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ob-text b { font-size: 13px; color: var(--pwa-text); letter-spacing: 0.02em; }
+.ob-text span { font-size: 11.5px; color: var(--pwa-muted); line-height: 1.35; }
+.ob-text code { color: var(--pwa-amber); font-size: 11px; }
+.ob-btn {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: none;
+  background: var(--pwa-amber);
+  color: #101318;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Main scroll area */
+body.pwa-app .main {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0;
+  overflow: visible !important;
+  padding: 10px 12px 24px;
+  gap: 10px;
+}
+body.pwa-app .panel {
+  overflow: visible !important;
+}
+body.pwa-app .panel .pbody {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+/* Map cards & Raid Intel cue */
+body.pwa-app .maptab {
+  height: auto !important;
+  overflow: visible !important;
+  padding: 0 !important;
+}
+body.pwa-app .maptab .map-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+body.pwa-app .maptab .msec {
+  flex: 0 0 auto !important;
+}
+body.pwa-app .maptab .ecard {
+  min-height: 82px;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+  cursor: pointer;
+}
+body.pwa-app .maptab .ecard.ri-selected {
+  border-color: var(--pwa-blue) !important;
+  box-shadow: 0 0 0 1.5px var(--pwa-blue), 0 6px 20px rgba(56, 189, 248, 0.22);
+}
+body.pwa-app .maptab .ecard .ricue {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(243, 237, 224, 0.72);
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  width: fit-content;
+}
+
+/* Workshop & Stash & Quest tabs scroll naturally */
+body.pwa-app .worktab,
+body.pwa-app #pStash,
+body.pwa-app #pQuest {
+  height: auto !important;
+  overflow: visible !important;
+}
+body.pwa-app #pStash .pbody,
+body.pwa-app #pQuest .pbody {
+  height: auto !important;
+  overflow: visible !important;
+}
+body.pwa-app .worktab .wgrid {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* Bottom Mobile Tab Bar (shown on iPhone portrait only) */
+.mbbar {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: rgba(12, 15, 19, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--pwa-border);
+  padding: 6px max(6px, var(--sar)) max(6px, var(--sab)) max(6px, var(--sal));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+}
+.mbt {
+  position: relative;
+  min-height: 46px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--pwa-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 2px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+.mbt svg { width: 19px; height: 19px; flex: 0 0 auto; }
+.mbt span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.mbt.on {
+  color: var(--pwa-amber);
+  background: rgba(242, 140, 40, 0.12);
+  border-color: rgba(242, 140, 40, 0.55);
+}
+.mbt .pdot {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pwa-amber);
+  box-shadow: 0 0 8px var(--pwa-amber);
+}
+
+/* ==================== SETTINGS SLIDE-UP SHEET ==================== */
+.set-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(5, 7, 10, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  padding-left: var(--sal);
+  padding-right: var(--sar);
+}
+.set-backdrop.hidden { display: none !important; }
+.set-backdrop.open { opacity: 1; }
+
+.set-sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: min(90dvh, 780px);
+  background: #12171f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: none;
+  border-radius: 22px 22px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(36px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.65);
+  padding-bottom: max(14px, var(--sab));
+}
+.set-backdrop.open .set-sheet { transform: translateY(0); }
+
+.sheet-grab {
+  padding: 10px 0 4px;
+  display: flex;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.sheet-grab i {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  display: block;
+}
+
+.set-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 18px 12px;
+  border-bottom: 1px solid rgba(242, 140, 40, 0.45);
+}
+.set-hdr h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--pwa-text);
+}
+.set-done {
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--pwa-amber);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.set-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 18px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.set-sec { display: flex; flex-direction: column; gap: 8px; }
+.set-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--pwa-muted);
+  text-transform: uppercase;
+}
+
+.set-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0c1016;
+  border: 1px solid var(--pwa-border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  min-height: 44px;
+}
+.set-field label {
+  flex: 0 0 68px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--pwa-muted);
+}
+.set-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--pwa-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+.set-mini {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--pwa-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--pwa-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.set-linked {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pwa-green);
+  white-space: nowrap;
+}
+.set-linked.hidden { display: none; }
+
+.set-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--pwa-muted);
+}
+.set-note code { color: var(--pwa-text); font-size: 11px; }
+
+.set-seg3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: #0c1016;
+  border: 1px solid var(--pwa-border);
+  border-radius: 11px;
+  padding: 4px;
+}
+.set-seg3 button {
+  min-height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pwa-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  padding: 4px;
+}
+.set-seg3 button b { font-size: 11.5px; letter-spacing: 0.06em; }
+.set-seg3 button span { font-size: 9px; letter-spacing: 0.04em; opacity: 0.85; }
+.set-seg3 button.on {
+  background: var(--pwa-amber);
+  color: #101318;
+}
+
+.set-ivs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  transition: opacity 0.15s;
+}
+.set-ivs.dim { opacity: 0.45; }
+.set-ivs button {
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--pwa-border);
+  background: #0c1016;
+  color: var(--pwa-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.set-ivs button.on {
+  border-color: var(--pwa-amber);
+  background: rgba(242, 140, 40, 0.16);
+  color: var(--pwa-amber);
+}
+
+.set-row2 {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.set-row2 > div { display: flex; flex-direction: column; gap: 6px; }
+
+.set-select {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--pwa-border);
+  background: #0c1016;
+  color: var(--pwa-text);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 10px;
+}
+
+.set-seg2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: #0c1016;
+  border: 1px solid var(--pwa-border);
+  border-radius: 10px;
+  padding: 3px;
+  min-height: 42px;
+}
+.set-seg2 button {
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--pwa-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.set-seg2 button.on { background: var(--pwa-amber); color: #101318; }
+
+/* Wake Lock Switch Row */
+.set-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #0c1016;
+  border: 1px solid var(--pwa-border);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.set-tname { font-size: 13px; font-weight: 700; color: var(--pwa-text); }
+.set-tsub { font-size: 11px; color: var(--pwa-muted); margin-top: 2px; }
+.pwa-switch { position: relative; display: inline-block; width: 48px; height: 28px; flex: 0 0 auto; }
+.pwa-switch input { opacity: 0; width: 0; height: 0; }
+.pwa-switch span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.18s;
+  cursor: pointer;
+}
+.pwa-switch span::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s;
+}
+.pwa-switch input:checked + span { background: var(--pwa-amber); }
+.pwa-switch input:checked + span::before { transform: translateX(20px); }
+
+/* Transfer Button */
+.set-transfer {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--pwa-text);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+}
+.set-transfer span { font-size: 13px; font-weight: 700; color: #7dd3fc; }
+.set-transfer small { font-size: 11px; color: var(--pwa-muted); line-height: 1.3; }
+
+/* Home Screen Install Card */
+.set-install {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(242, 140, 40, 0.08);
+  border: 1px solid rgba(242, 140, 40, 0.35);
+}
+.set-appic {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.set-install b { display: block; font-size: 12.5px; color: var(--pwa-amber); }
+.set-install span { display: block; font-size: 11px; color: var(--pwa-muted); line-height: 1.35; margin-top: 2px; }
+
+.set-actions {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+  padding-top: 2px;
+}
+.set-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  border: 1px solid var(--pwa-border);
+}
+.set-btn.primary { background: var(--pwa-amber); color: #101318; border-color: var(--pwa-amber); }
+.set-btn.danger { background: #1a1f28; color: var(--pwa-text); }
+
+/* Toast */
+.pwa-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + var(--sab));
+  transform: translate(-50%, 16px);
+  max-width: min(92vw, 420px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(18, 23, 31, 0.96);
+  border: 1px solid rgba(242, 140, 40, 0.55);
+  color: var(--pwa-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+.pwa-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ==================== RESPONSIVE ITEM DETAIL & RAID INTEL SHEETS ==================== */
+body.pwa-app .dhost .doverlay {
+  padding: 16px max(12px, var(--sar)) max(16px, var(--sab)) max(12px, var(--sal));
+  align-items: center;
+  justify-content: center;
+}
+body.pwa-app .dhost .dcard {
+  width: min(100%, 720px) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 88dvh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  transform: none !important;
+}
+body.pwa-app .dhost .dbody,
+body.pwa-app .dhost .ribody {
+  grid-template-columns: 1fr !important;
+  overflow: visible !important;
+}
+body.pwa-app .dhost .dclose {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* ==================== IPHONE PORTRAIT (< 768px) ==================== */
+@media (max-width: 767px) {
+  body.pwa-app .hdr #tabs,
+  body.pwa-app .hdr #presets,
+  body.pwa-app .hdr #weight {
+    display: none !important;
+  }
+  body.pwa-app .hdr {
+    justify-content: space-between;
+  }
+  body.pwa-app .hdr .syncbox {
+    margin-left: auto;
+  }
+  body.pwa-app .mbbar {
+    display: grid;
+  }
+  body.pwa-app .main {
+    padding: 10px 10px calc(76px + var(--sab));
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  body.pwa-app .main > .col {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+  }
+  body.pwa-app #sideFull {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body.pwa-app #compactSide { display: none !important; }
+
+  /* Map tab: 2-column event cards on iPhone portrait */
+  body.pwa-app .maptab .mbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  body.pwa-app .maptab .mbar .src { display: none; }
+  body.pwa-app .maptab .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  body.pwa-app .maptab .ecard {
+    padding: 8px !important;
+    gap: 7px !important;
+  }
+  body.pwa-app .maptab .ecard .ico {
+    width: 34px !important;
+    height: 34px !important;
+    flex: 0 0 34px !important;
+  }
+  body.pwa-app .maptab .ecard .nm { font-size: 13px !important; }
+  body.pwa-app .maptab .ecard .mp { font-size: 10.5px !important; }
+  body.pwa-app .maptab .ecard .cd { font-size: 11px !important; }
+
+  /* Workshop: 2 columns on 410px+ iPhone, 1 column on narrow 375px iPhone SE so text never clips */
+  body.pwa-app .worktab .wgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  body.pwa-app .worktab .scard {
+    flex-direction: column !important;
+    padding: 9px !important;
+    gap: 7px !important;
+  }
+  body.pwa-app .worktab .sh {
+    flex: 0 0 auto !important;
+    flex-wrap: wrap;
+    gap: 6px !important;
+  }
+  body.pwa-app .worktab .simg {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  /* Slide-up sheets on iPhone */
+  body.pwa-app .dhost .doverlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  body.pwa-app .dhost .dcard {
+    width: 100% !important;
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 86dvh !important;
+    padding-bottom: max(14px, var(--sab)) !important;
+  }
+
+  /* Quest & Stash mobile grids */
+  body.pwa-app #pStash .sgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body.pwa-app #pQuest .qcols {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Narrow iPhone SE (<= 390px): 1-col Workshop & tighter Map cards so zero clipping */
+@media (max-width: 390px) {
+  body.pwa-app .brand .logo { height: 20px; }
+  body.pwa-app .worktab .wgrid {
+    grid-template-columns: 1fr !important;
+  }
+  body.pwa-app .maptab .cards {
+    grid-template-columns: 1fr !important;
+  }
+  body.pwa-app .mbt span { font-size: 8px; }
+}
+
+/* ==================== IPHONE LANDSCAPE (short height <= 560px) ==================== */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app .mbbar { display: none !important; }
+  body.pwa-app .hdr {
+    padding: 5px max(12px, var(--sar)) 5px max(12px, var(--sal));
+    min-height: 44px;
+    gap: 6px;
+  }
+  body.pwa-app .hdr #presets,
+  body.pwa-app .hdr #weight { display: none !important; }
+  body.pwa-app .hdr #tabs {
+    display: flex !important;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+  body.pwa-app .hdr #tabs::-webkit-scrollbar { display: none; }
+  body.pwa-app .hdr #tabs .tab {
+    flex: 0 0 auto;
+    padding: 5px 9px !important;
+    font-size: 11px !important;
+    min-height: 32px;
+  }
+  body.pwa-app .brand .logo { height: 20px; }
+  body.pwa-app .pwa-gear { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
+  body.pwa-app .main {
+    padding: 8px max(12px, var(--sar)) max(14px, var(--sab)) max(12px, var(--sal)) !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  body.pwa-app .main > .maptab,
+  body.pwa-app .main > .worktab,
+  body.pwa-app .main > #pStash,
+  body.pwa-app .main > #pQuest {
+    grid-column: 1 / -1;
+  }
+  body.pwa-app .maptab .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  body.pwa-app .worktab .wgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  body.pwa-app .pwa-toast { bottom: max(18px, var(--sab)); }
+}
+
+/* ==================== IPAD PORTRAIT (768px–1023px, tall) ==================== */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 561px) {
+  body.pwa-app .mbbar { display: none !important; }
+  body.pwa-app .hdr #presets { display: none !important; }
+  body.pwa-app .hdr #tabs { display: flex !important; flex: 1 1 auto; justify-content: center; gap: 4px; }
+  body.pwa-app .hdr #tabs .tab { padding: 6px 10px !important; font-size: 11.5px !important; }
+  body.pwa-app .hdr #weight { display: none !important; }
+  body.pwa-app .main {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    padding: 12px 16px 28px;
+  }
+  body.pwa-app .main > .cSide,
+  body.pwa-app .main > .maptab,
+  body.pwa-app .main > .worktab,
+  body.pwa-app .main > #pStash,
+  body.pwa-app .main > #pQuest {
+    grid-column: 1 / -1;
+  }
+  body.pwa-app #sideFull {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  body.pwa-app #pSafe { grid-column: 1 / -1; }
+  body.pwa-app .maptab .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body.pwa-app .worktab .wgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body.pwa-app .pwa-toast { bottom: 24px; }
+}
+
+/* ==================== IPAD LANDSCAPE & DESKTOP (>= 1024px & tall) ==================== */
+@media (min-width: 1024px) and (min-height: 600px) {
+  body.pwa-app .mbbar { display: none !important; }
+  body.pwa-app .hdr #presets { display: none !important; }
+  body.pwa-app .hdr #tabs { display: flex !important; gap: 5px; }
+  body.pwa-app .hdr #weight { margin-left: auto; }
+  body.pwa-app .main {
+    padding: 14px 18px 28px;
+  }
+  body.pwa-app .maptab .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body.pwa-app .worktab .wgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  /* Docked right-hand Raid Intel panel on iPad Landscape! */
+  body.pwa-app #pMap.has-intel {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 14px;
+    align-items: start;
+  }
+  body.pwa-app #pMap.has-intel .map-main .mbar .src { display: none; }
+  body.pwa-app #pMap.has-intel .ri-docked {
+    position: sticky;
+    top: 66px;
+    z-index: 5;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .doverlay {
+    position: static !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .ricard {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: calc(100dvh - 88px) !important;
+    overflow-y: auto !important;
+    border: 1px solid rgba(56, 189, 248, 0.38) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48) !important;
+    transform: none !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .ribody {
+    grid-template-columns: 1fr !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .rifoot { display: none; }
+  body.pwa-app .pwa-toast { bottom: 24px; }
+}
+
+/* ==================== OVERFLOW & QUEST V2 RESPONSIVE FIXES ==================== */
+body.pwa-app #pQuests {
+  height: auto !important;
+  overflow: visible !important;
+  grid-column: 1 / -1;
+}
+body.pwa-app #pQuests .qv2body {
+  height: auto !important;
+  overflow: visible !important;
+}
+@media (max-width: 1023px) {
+  body.pwa-app #pQuests .qv2body {
+    flex-direction: column !important;
+    padding: 8px !important;
+  }
+  body.pwa-app #pQuests .qv2left {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body.pwa-app #pQuests .qv2bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  body.pwa-app #pQuests .qv2tabs {
+    flex-wrap: wrap;
+  }
+  body.pwa-app #pQuests .qv2tabs span {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  body.pwa-app #pQuests .qv2thumb {
+    width: 64px;
+    height: 36px;
+  }
+  body.pwa-app #pQuests .qv2detail {
+    padding: 10px !important;
+    overflow: visible !important;
+  }
+  body.pwa-app #pQuests .qv2dh {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  body.pwa-app #pQuests .qv2dh .qv2thumb {
+    width: 96px;
+    height: 48px;
+  }
+  body.pwa-app #pQuests .qv2dt h3 {
+    font-size: 20px;
+  }
+  body.pwa-app #pQuests .qv2cols {
+    grid-template-columns: 1fr !important;
+    gap: 10px;
+  }
+  body.pwa-app #pQuests .qv2steps {
+    border-right: none;
+    padding-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+  }
+  body.pwa-app #pQuests .qv2tile.slot.tile {
+    width: calc(50% - 3px);
+    min-width: 0;
+  }
+}
+
+/* Header fit on narrow iPhone SE (<= 390px) */
+@media (max-width: 390px) {
+  body.pwa-app .hdr {
+    padding: 6px 8px !important;
+    gap: 5px !important;
+  }
+  body.pwa-app .brand {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  body.pwa-app .brand .logo {
+    height: 17px !important;
+    max-width: 148px;
+  }
+  body.pwa-app .syncpill {
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+    max-width: 138px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.pwa-app .pwa-gear {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+
+/* Header fit on iPad Portrait (768px–1023px) */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 561px) {
+  body.pwa-app .hdr {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  body.pwa-app .brand .logo {
+    height: 19px !important;
+  }
+  body.pwa-app .syncpill {
+    padding: 4px 8px !important;
+    font-size: 10.5px !important;
+  }
+  body.pwa-app .hdr #tabs {
+    gap: 3px !important;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  body.pwa-app .hdr #tabs::-webkit-scrollbar { display: none; }
+  body.pwa-app .hdr #tabs .tab {
+    padding: 5px 7px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap;
+  }
+}
+
+/* ==================== FINAL ZERO-OVERFLOW POLISH ==================== */
+body.pwa-app .hdr {
+  max-width: 100%;
+  overflow: hidden;
+}
+body.pwa-app .hdr .brand {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+body.pwa-app .hdr .brand .logo {
+  max-width: 100%;
+  height: 22px;
+}
+body.pwa-app .hdr .syncbox {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+body.pwa-app .hdr .syncpill {
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mobile header & Workshop summary wrap */
+@media (max-width: 767px) {
+  body.pwa-app .hdr {
+    padding: 7px 10px !important;
+    gap: 6px !important;
+  }
+  body.pwa-app .hdr .brand .logo {
+    height: 19px !important;
+    max-width: 175px;
+  }
+  body.pwa-app .hdr .syncpill {
+    padding: 5px 9px !important;
+    font-size: 11px !important;
+  }
+  body.pwa-app .worktab .wtop,
+  body.pwa-app .worktab .wbar {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    max-width: 100%;
+  }
+  body.pwa-app .worktab .scard,
+  body.pwa-app .worktab .mat {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden;
+  }
+  body.pwa-app .maptab .mbar > * {
+    max-width: 100%;
+    min-width: 0;
+  }
+  body.pwa-app .maptab .mtrials {
+    flex-wrap: wrap;
+  }
+}
+
+/* iPad landscape header fit (1024px–1280px) */
+@media (min-width: 1024px) and (min-height: 600px) {
+  body.pwa-app .hdr {
+    padding: 7px 12px !important;
+    gap: 8px !important;
+  }
+  body.pwa-app .hdr .brand .logo {
+    height: 21px !important;
+  }
+  body.pwa-app .hdr .syncpill {
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+  }
+  body.pwa-app .hdr #tabs {
+    gap: 4px !important;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  body.pwa-app .hdr #tabs .tab {
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+  }
+  body.pwa-app .hdr #weight {
+    gap: 6px !important;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  body.pwa-app .hdr #weight .wbar {
+    width: 48px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  body.pwa-app .maptab,
+  body.pwa-app .worktab {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  body.pwa-app .maptab .mbar,
+  body.pwa-app .worktab .wbar,
+  body.pwa-app .worktab .wsum,
+  body.pwa-app .worktab .wtop {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+  }
+  body.pwa-app .worktab .wsum > *,
+  body.pwa-app .maptab .mbar > * {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+/* ==================== VISUAL INSPECTION POLISH (v2) ==================== */
+/* Always use flex on .hdr in PWA mode so widget.css grid tracks never collide with .pwa-gear or #tabs */
+body.pwa-app .hdr {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+}
+body.pwa-app .hdr .brand { flex: 0 0 auto !important; }
+body.pwa-app .hdr .syncbox { flex: 0 0 auto !important; }
+body.pwa-app .hdr #tabs {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  justify-content: center;
+}
+body.pwa-app .hdr #weight {
+  flex: 0 0 auto !important;
+  margin-left: 0 !important;
+}
+body.pwa-app .hdr .pwa-gear {
+  flex: 0 0 auto !important;
+  margin-left: auto;
+}
+@media (min-width: 768px) {
+  body.pwa-app .hdr .pwa-gear { margin-left: 0; }
+}
+
+/* Override widget.css [data-orient="v"] vertical 3-col ecard rule so portrait uses crisp horizontal 2-col cards */
+body.pwa-app[data-orient] .maptab .ecard {
+  flex-direction: row !important;
+  align-items: center !important;
+  text-align: left !important;
+  padding: 9px 10px !important;
+  gap: 9px !important;
+  min-height: 76px !important;
+}
+body.pwa-app[data-orient] .maptab .ecard .tx {
+  align-items: flex-start !important;
+  text-align: left !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+body.pwa-app[data-orient] .maptab .ecard .ico {
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  margin: 0 !important;
+}
+body.pwa-app[data-orient] .maptab .ecard .ico img {
+  width: 22px !important;
+  height: 22px !important;
+}
+body.pwa-app[data-orient] .maptab .ecard .nm {
+  font-size: 13.5px !important;
+  line-height: 1.15 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+body.pwa-app[data-orient] .maptab .ecard .mp {
+  font-size: 11px !important;
+}
+body.pwa-app[data-orient] .maptab .ecard .cd {
+  font-size: 11.5px !important;
+  white-space: nowrap;
+}
+
+/* iPhone Portrait (440px) & SE (375px) Map bar compact 2-row wrap + 2-col cards */
+@media (max-width: 767px) {
+  body.pwa-app[data-orient] .maptab .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  body.pwa-app .maptab .mbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  body.pwa-app .maptab .mbar .mregion { flex: 1 1 180px; }
+  body.pwa-app .maptab .mbar .mclock { flex: 0 0 auto; }
+  body.pwa-app .maptab .mbar .mtrials { flex: 1 1 auto; }
+  body.pwa-app .maptab .mbar .mtz { display: none !important; }
+}
+@media (max-width: 390px) {
+  body.pwa-app[data-orient] .maptab .cards {
+    grid-template-columns: 1fr !important;
+  }
+  body.pwa-app .maptab .mbar .mregion,
+  body.pwa-app .maptab .mbar .mtrials {
+    flex: 1 1 auto !important;
+    max-width: 100% !important;
+  }
+}
+
+/* iPhone Landscape (<= 560px height): 3-col horizontal cards */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app[data-orient] .maptab .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  body.pwa-app .hdr .pwa-gear { margin-left: 0; }
+}
+
+/* iPad Portrait (768px–1023px): 2-col horizontal cards + clean top tabs */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 561px) {
+  body.pwa-app[data-orient] .maptab .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+/* iPad Landscape (>= 1024px & tall): crisp header + 2-col cards when Raid Intel docked + clean docked Raid Intel typography */
+@media (min-width: 1024px) and (min-height: 600px) {
+  body.pwa-app .hdr {
+    gap: 10px !important;
+    padding: 8px 14px !important;
+  }
+  body.pwa-app .hdr .brand .logo { height: 22px !important; }
+  body.pwa-app .hdr #tabs {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    gap: 5px !important;
+  }
+  body.pwa-app .hdr #tabs .tab {
+    padding: 6px 11px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap;
+  }
+  body.pwa-app .hdr #weight {
+    display: flex !important;
+    align-items: center;
+    gap: 6px !important;
+    font-size: 11.5px !important;
+  }
+  body.pwa-app .hdr #weight .wbar { display: none !important; }
+  body.pwa-app[data-orient] .maptab .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body.pwa-app[data-orient] #pMap.has-intel {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 390px !important;
+    gap: 14px !important;
+    align-items: start !important;
+  }
+  body.pwa-app[data-orient] #pMap.has-intel .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .ricard {
+    border-radius: 12px !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .rihead {
+    padding: 12px 14px !important;
+    gap: 12px !important;
+    align-items: flex-start !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .ribadge {
+    width: 56px !important;
+    height: 56px !important;
+    flex: 0 0 56px !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .ribadge img {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .rititle {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .rititle h1 {
+    font-size: 21px !important;
+    line-height: 1.1 !important;
+    word-break: break-word;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .dbadges {
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .dbadge {
+    white-space: nowrap !important;
+    font-size: 10px !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .ribody {
+    padding: 12px 14px !important;
+    gap: 12px !important;
+  }
+  body.pwa-app #pMap.has-intel .ri-docked .ribottom {
+    padding: 9px 14px !important;
+    font-size: 10.5px !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+}
+
+/* ==================== VISUAL INSPECTION POLISH (v3: ID specificity + static hdr children) ==================== */
+body.pwa-app .hdr > * {
+  position: static !important;
+  transform: none !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+}
+body.pwa-app .hdr #tabs {
+  margin: 0 !important;
+}
+
+/* Win over widget.css body[data-orient="v"] #pMap .cards */
+@media (max-width: 767px) {
+  body.pwa-app #pMap .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  body.pwa-app #pMap .mbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  body.pwa-app #pMap .mbar .mtz { display: none !important; }
+  body.pwa-app #pMap .mbar .mregion { flex: 1 1 170px !important; }
+  body.pwa-app #pMap .mbar .mclock { flex: 0 0 auto !important; }
+  body.pwa-app #pMap .mbar .mtrials { flex: 1 1 100% !important; }
+}
+@media (max-width: 390px) {
+  body.pwa-app #pMap .cards {
+    grid-template-columns: 1fr !important;
+  }
+  body.pwa-app #pMap .mbar .mregion,
+  body.pwa-app #pMap .mbar .mclock,
+  body.pwa-app #pMap .mbar .mtrials {
+    flex: 1 1 auto !important;
+    max-width: 100% !important;
+  }
+  body.pwa-app #pMap .mh {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app #pMap .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 561px) {
+  body.pwa-app #pMap .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body.pwa-app .hdr {
+    gap: 6px !important;
+  }
+  body.pwa-app .hdr #tabs {
+    justify-content: flex-start !important;
+  }
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  body.pwa-app #pMap .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body.pwa-app #pMap.has-intel .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ==================== VISUAL INSPECTION POLISH (v4: defeat data-mode="md" weight width:100% & [data-n] 3-col) ==================== */
+body.pwa-app[data-mode] .hdr .weight {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  flex-basis: auto !important;
+  order: 0 !important;
+}
+body.pwa-app[data-mode] .hdr .brand,
+body.pwa-app[data-mode] .hdr .syncbox,
+body.pwa-app[data-mode] .hdr #tabs,
+body.pwa-app[data-mode] .hdr .pwa-gear {
+  order: 0 !important;
+}
+
+@media (max-width: 767px) {
+  body.pwa-app[data-orient] #pMap .cards,
+  body.pwa-app[data-orient] #pMap .cards[data-n] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto !important;
+    gap: 8px !important;
+  }
+}
+@media (max-width: 390px) {
+  body.pwa-app[data-orient] #pMap .cards,
+  body.pwa-app[data-orient] #pMap .cards[data-n] {
+    grid-template-columns: 1fr !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 561px) {
+  body.pwa-app[data-orient] #pMap .cards,
+  body.pwa-app[data-orient] #pMap .cards[data-n] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto !important;
+    gap: 10px !important;
+  }
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  body.pwa-app[data-orient] #pMap .cards,
+  body.pwa-app[data-orient] #pMap .cards[data-n] {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto !important;
+  }
+  body.pwa-app[data-orient] #pMap.has-intel .cards,
+  body.pwa-app[data-orient] #pMap.has-intel .cards[data-n] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}

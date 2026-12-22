@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+	<title>ARC Raiders Tracker</title>
+	<meta name="description" content="Installable iPhone &amp; iPad ARC Raiders companion tracker — Loadout, Loot List, Stash, Quests, Map Rotations &amp; Workshop." />
+	<meta name="theme-color" content="#0c0f13" />
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+	<meta name="apple-mobile-web-app-title" content="ARC Raiders" />
+	<meta name="mobile-web-app-capable" content="yes" />
+	<link rel="manifest" href="manifest.webmanifest" />
+	<link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+	<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+	<link rel="stylesheet" href="styles/widget.css" />
+	<link rel="stylesheet" href="styles/pwa.css" />
+</head>
+<body data-mode="lg" data-orient="h" data-view="all" data-accent="stripe" class="pwa-app">
+	<div class="ptr-bar" id="ptrBar" aria-hidden="true">
+		<span class="ptr-spin">↻</span>
+		<span class="ptr-txt" id="ptrTxt">Pull to sync</span>
+	</div>
+	<div id="app">
+		<div class="stripes"><i></i><i></i><i></i></div>
+		<div class="hdr">
+			<div class="brand">
+				<svg class="logo" viewBox="0 0 282.45 31.732" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ARC Raiders" focusable="false">
+    <defs>
+        <mask id="arcStripeMask" maskUnits="userSpaceOnUse" x="-5" y="-5" width="75" height="45"><clipPath id="arcStripeBounds" clipPathUnits="userSpaceOnUse">
+        <path d="m0.157 0.013h61.126v31.177h-61.126z" fill="#fff"/>
+    </clipPath>
+    <g transform="translate(-.157 -.013)" fill="none" clip-path="url(#arcStripeBounds)">
+        <g stroke-width="1.254">
+            <path d="m323.22 118.36h-152.46a119.45 119.45 0 0 1-61.511-17.059 119.45 119.45 0 0 1-43.94-46.303l-131.26-246.87" stroke="#fff"/>
+            <path d="m-59.873-195.11 131.26 246.87c19.58 36.826 57.654 59.703 99.362 59.703h152.46" stroke="#fff"/>
+            <path d="m324.31 162.25h-156.65a94.36 94.36 0 0 1-83.308-50.057l-141.27-265.7" stroke="#fff"/>
+            <path d="m-50.835-156.74 141.27 265.7c15.217 28.619 44.806 46.398 77.22 46.398h156.65" stroke="#fff"/>
+            <path d="m-164.85 293.28h65.975c57.08 0 108.71-29.211 138.11-78.138s30.951-108.23 4.154-158.63l-143.99-270.81" stroke="#fff"/>
+            <path d="m-94.52-217.53 143.99 270.81c7.253 13.641 12.603 28.016 15.902 42.726a164.7 164.7 0 0 1 3.84 43.07c-1.194 27.863-9.519 55.395-24.074 79.619s-34.956 44.5-58.998 58.635a164.7 164.7 0 0 1-39.83 16.829c-14.538 3.993-29.742 6.018-45.191 6.018h-65.975" stroke="#fff"/>
+            <path d="m-175.25 204.88h43.035c13.863 0 27.507-1.818 40.553-5.401a147.8 147.8 0 0 0 35.745-15.103c21.575-12.685 39.882-30.88 52.943-52.618 13.062-21.737 20.532-46.444 21.604-71.448a147.8 147.8 0 0 0-3.447-38.652c-2.96-13.2-7.761-26.1-14.27-38.34l-126.33-237.59" stroke="#fff"/>
+            <path d="m-131.5-251.04 126.33 237.59c23.93 45.006 22.543 97.96-3.71 141.65s-72.357 69.776-123.33 69.776h-43.035" stroke="#fff"/>
+        </g>
+        <g stroke-width="6.896">
+            <path d="m323.21 114.92h-152.46c-42.886 0-82.272-23.666-102.41-61.532l-131.26-246.87" stroke="#fff"/>
+            <path d="m324.31 158.8h-156.65c-33.614 0-64.484-18.549-80.264-48.228l-141.27-265.7" stroke="#fff"/>
+            <path d="m-97.565-215.92 143.99 270.81c58.283 109.61-21.161 241.83-145.31 241.83h-65.975" stroke="#fff"/>
+            <path d="m-128.46-252.65 126.33 237.59c52.177 98.13-18.944 216.5-130.08 216.5h-43.035" stroke="#fff"/>
+        </g>
+    </g>
+</mask>
+    </defs>
+    <svg width="282.45" height="31.732" version="1.1" viewBox="0 0 282.45 31.732" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#F2EBDD" d="m83.87 21.057h-4.914l4.926-9.329zm-17.745 10.119h7.529l2.256-4.289h7.96v4.289h7.486v-29.427h-9.69zm102.17-13.863c0.84-1.32 1.48-3.08 1.48-5.361 0-3.241-1.12-6.162-3.599-8.083-1.64-1.28-4.52-2.12-9.159-2.12h-9.734l3.194 6.641h7.175c1.04 0 2.284 0.28 3.124 0.801 1 0.64 1.76 1.88 1.76 3.44 0 1.641-0.76 3.041-1.68 3.642-1 0.64-2.64 0.8-4.559 0.8h-1.24l7.452 14.102h7.598l-5.651-10.7c1.4-0.601 2.839-1.601 3.839-3.162m-36.794-9.505c4.057 0 6.284 2.943 7.12 5.13h7.874c-0.795-4.613-5.727-11.732-14.954-11.732-9.625 0-15.432 7.715-15.432 15.232 0 7.954 6.284 15.294 15.512 15.294 7.119 0 13.164-4.597 14.874-11.557h-7.874c-0.478 1.034-2.387 4.973-7.08 4.973-4.892 0-7.915-4.295-7.915-8.75 0-4.176 2.824-8.59 7.875-8.59m-17.692 9.416c0.835-1.313 1.472-3.062 1.472-5.33 0-3.22-1.114-6.124-3.579-8.033-1.631-1.273-4.494-2.112-9.107-2.112h-9.634v29.427h7.526l-2e-3 -22.786 2.786 0.013c1.034 0 2.227 0.23 3.062 0.747 0.994 0.637 1.75 1.87 1.75 3.42 0 1.631-0.756 3.023-1.67 3.62-0.995 0.636-2.625 0.795-4.534 0.795h-1.233l7.479 14.19h7.603l-5.736-10.81c1.392-0.596 2.823-1.59 3.817-3.141m73.367 3.37c-0.08 1-0.36 1.96-0.92 2.84-0.84 1.361-2.279 2.482-4.639 2.482-4 0-5.52-3.521-5.52-5.562v-0.04c0-2.52 1.68-5.722 5.48-5.722 2.8 0 4.319 1.56 5.039 3.081 0.44 0.92 0.64 1.92 0.56 2.92zm0.017-11.432v2.332c-0.88-1.36-2.937-3.103-6.576-3.103-5.92 0-11.159 4.56-11.159 11.843 0 6.362 4.102 11.498 11.141 11.498 2.6 0 5.356-0.548 6.556-2.709v2.153h6.661l-3e-3 -22.014zm8.192 22.014h6.62v-22.014h-6.62v22.015zm0-22.804h6.62v-6.623h-6.62zm24.309 15.823c-1.039 1.04-2.519 1.68-4.119 1.68-3.12 0-5.559-2.28-5.559-5.681v-0.04c0-2.56 1.799-5.562 5.639-5.562 1.56 0 2.96 0.56 3.96 1.56 0.999 0.961 1.64 2.321 1.64 3.922 0.079 1.64-0.521 3.08-1.561 4.121m1.177-22.446v9.256c-0.72-0.72-2.576-2.614-6.496-2.614-5.639 0-10.999 4.28-10.999 11.803 0 6.682 4.395 11.538 11.115 11.538 4.48 0 6.079-1.864 6.719-2.784v2.228h6.324v-29.427zm14.803 15.764c0.16-1.04 1.52-3.52 4.96-3.52s4.799 2.48 4.959 3.52zm4.919-9.122c-6.759 0-11.638 5.721-11.638 11.923 0 6.602 5.395 11.418 11.754 11.418 2.28 0 4.484-0.335 6.324-1.655 1.88-1.28 3.44-3.201 4.52-5.682h-6.8c-0.8 1.16-1.92 2.08-4.039 2.08-2.6 0-4.84-1.56-5.12-3.92h16.519c0.519-4.082-0.32-7.643-3.12-10.644-2.08-2.2-5-3.52-8.4-3.52m34.091 9.002c-1.759-0.52-3.399-1.2-3.399-2.2 0-0.6 0.48-1.48 1.879-1.48 1.961 0 2.056 1.213 2.096 1.693h6.508c-0.56-5.841-5.604-7.015-8.523-7.015-3.276 0-6.246 1.482-7.685 3.997v-3.997c-3.84 0-5 2.04-5.64 3.24l-6e-3 -2.469h-6.244l0.038 22.014h6.658l-0.038-11.67c0-2.92 1.395-4.258 4.362-4.417-0.0292 0.27371-0.0442 0.54874-0.045 0.824 0 3 2.4 4.881 5.28 5.801 4.239 1.64 5.879 1.84 5.879 3.361 0 1.08-1.199 1.72-2.32 1.72-0.279 0-2.232-0.02-2.512-2.06h-6.62c0.6 5.842 5.686 6.997 9.045 6.997 4.92 0 9.047-2.495 9.047-7.377 0-4.801-4-5.921-7.76-6.962"/>
+    <mask id="a" x="0" y="0" width="62" height="32" maskUnits="userSpaceOnUse">
+        <path d="m0.157 0.013h61.126v31.177h-61.126z" fill="#fff"/>
+    </mask>
+    <g class="logo-stripes" transform="translate(-.157 -.013)" fill="none" mask="url(#a)">
+        <g stroke-width="1.254">
+            <path d="m323.22 118.36h-152.46a119.45 119.45 0 0 1-61.511-17.059 119.45 119.45 0 0 1-43.94-46.303l-131.26-246.87" stroke="#d00000" data-slot="3" data-base="#d00000"/>
+            <path d="m-59.873-195.11 131.26 246.87c19.58 36.826 57.654 59.703 99.362 59.703h152.46" stroke="#c82451" data-slot="3" data-base="#c82451"/>
+            <path d="m324.31 162.25h-156.65a94.36 94.36 0 0 1-83.308-50.057l-141.27-265.7" stroke="#ff5600" data-slot="2" data-base="#ff5600"/>
+            <path d="m-50.835-156.74 141.27 265.7c15.217 28.619 44.806 46.398 77.22 46.398h156.65" stroke="#e6a34c" data-slot="2" data-base="#e6a34c"/>
+            <path d="m-164.85 293.28h65.975c57.08 0 108.71-29.211 138.11-78.138s30.951-108.23 4.154-158.63l-143.99-270.81" stroke="#00a900" data-slot="1" data-base="#00a900"/>
+            <path d="m-94.52-217.53 143.99 270.81c7.253 13.641 12.603 28.016 15.902 42.726a164.7 164.7 0 0 1 3.84 43.07c-1.194 27.863-9.519 55.395-24.074 79.619s-34.956 44.5-58.998 58.635a164.7 164.7 0 0 1-39.83 16.829c-14.538 3.993-29.742 6.018-45.191 6.018h-65.975" stroke="#57bb7c" data-slot="1" data-base="#57bb7c"/>
+            <path d="m-175.25 204.88h43.035c13.863 0 27.507-1.818 40.553-5.401a147.8 147.8 0 0 0 35.745-15.103c21.575-12.685 39.882-30.88 52.943-52.618 13.062-21.737 20.532-46.444 21.604-71.448a147.8 147.8 0 0 0-3.447-38.652c-2.96-13.2-7.761-26.1-14.27-38.34l-126.33-237.59" stroke="#75b8dd" data-slot="0" data-base="#75b8dd"/>
+            <path d="m-131.5-251.04 126.33 237.59c23.93 45.006 22.543 97.96-3.71 141.65s-72.357 69.776-123.33 69.776h-43.035" stroke="#0093ed" data-slot="0" data-base="#0093ed"/>
+        </g>
+        <g stroke-width="6.896">
+            <path d="m323.21 114.92h-152.46c-42.886 0-82.272-23.666-102.41-61.532l-131.26-246.87" stroke="#f00" data-slot="3" data-base="#f00"/>
+            <path d="m324.31 158.8h-156.65c-33.614 0-64.484-18.549-80.264-48.228l-141.27-265.7" stroke="#ffea00" data-slot="2" data-base="#ffea00"/>
+            <path d="m-97.565-215.92 143.99 270.81c58.283 109.61-21.161 241.83-145.31 241.83h-65.975" stroke="#05ff74" data-slot="1" data-base="#05ff74"/>
+            <path d="m-128.46-252.65 126.33 237.59c52.177 98.13-18.944 216.5-130.08 216.5h-43.035" stroke="#5fffff" data-slot="0" data-base="#5fffff"/>
+        </g>
+    </g>
+</svg>
+			</div>
+			<div class="syncbox">
+				<button type="button" class="syncpill manual" id="syncPill">MANUAL</button>
+			</div>
+			<div class="presets" id="presets"></div>
+			<div class="tabs" id="tabs"></div>
+			<div class="weight" id="weight">
+				<span class="lbl">WEIGHT</span>
+				<span class="val" id="wval"></span>
+				<span class="wbar" id="wbar"><i id="wfill"></i></span>
+				<span class="st" id="wst"></span>
+			</div>
+			<button type="button" class="pwa-gear" id="settingsBtn" aria-label="Open Settings" title="Settings">
+				<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="12" cy="12" r="3"></circle>
+					<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+				</svg>
+			</button>
+		</div>
+		<div class="pwa-onboard hidden" id="pwaOnboard" role="region" aria-label="Connect ARC Tracker">
+			<div class="ob-text">
+				<b>Connect ARC Tracker for live sync</b>
+				<span>Map rotations &amp; Weekly Trials work right now. Add your App Key &amp; User Key to sync Loadout, Stash, Quests &amp; Workshop (needs <code>hideout:read</code> for live Workshop levels).</span>
+			</div>
+			<button type="button" class="ob-btn" id="onboardOpenSettings">Connect Keys</button>
+		</div>
+		<main class="main" id="mainScroll">
+			<div class="col cEquip">
+				<section class="panel" id="pEquip">
+					<h2>Equipped Loadout</h2>
+					<div class="pbody" id="equipBody"></div>
+				</section>
+			</div>
+			<div class="col cBag">
+				<section class="panel" id="pBag">
+					<h2>Backpack <span class="cnt" id="bagCnt"></span></h2>
+					<div class="pbody"><div class="grid" id="bagGrid"></div></div>
+				</section>
+			</div>
+			<div class="col cSide">
+				<div id="compactSide" class="panel hidden"><h2>Raid Status</h2><div class="pbody" id="compactBody"></div></div>
+				<div id="sideFull" style="display:contents">
+					<section class="panel" id="pSafe" style="flex:0 0 auto">
+						<h2>Safe Pocket <span class="cnt" id="safeCnt"></span></h2>
+						<div class="pbody" id="safeBody"></div>
+					</section>
+					<section class="panel" id="pWish" style="flex:1 1 auto">
+						<h2>Loot List <span class="cnt" id="wishCnt"></span><button class="act" data-addwish>+ Add</button></h2>
+						<div class="pbody"><div class="wish" id="wishList"></div></div>
+					</section>
+					<section class="panel" id="pCheck" style="flex:0 0 auto">
+						<h2>Tracked Resources <button class="act" data-trackadd>+ Add</button></h2>
+						<div class="pbody"><div class="check" id="checkList"></div></div>
+					</section>
+				</div>
+			</div>
+		</main>
+		<nav class="mbbar" id="mbBar" aria-label="Navigation tabs">
+			<button type="button" class="mbt" data-mtab="all">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>
+				<span>Overview</span>
+			</button>
+			<button type="button" class="mbt" data-mtab="wishlist">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
+				<span>Loot List</span>
+			</button>
+			<button type="button" class="mbt" data-mtab="stash">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><line x1="12" y1="13" x2="12" y2="21"/></svg>
+				<span>Stash</span>
+			</button>
+			<button type="button" class="mbt" data-mtab="quests">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h11l-2.5 4.5L16 13H5"/></svg>
+				<span>Quest</span>
+			</button>
+			<button type="button" class="mbt" data-mtab="map">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+				<span>Map</span>
+			</button>
+			<button type="button" class="mbt" data-mtab="workshop">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.6 1.6 0 0 0 2.3 2.3l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.1 2.1-2.3-2.3 2.1-2.1z"/></svg>
+				<span>Workshop</span>
+			</button>
+		</nav>
+	</div>
+
+	<!-- Settings Slide-up Sheet -->
+	<div class="set-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+		<div class="set-sheet" id="settingsSheet">
+			<div class="sheet-grab" id="settingsGrab" aria-hidden="true"><i></i></div>
+			<div class="set-hdr">
+				<h2 id="setTitle">SETTINGS</h2>
+				<button type="button" class="set-done" id="settingsDone">Done</button>
+			</div>
+			<div class="set-body">
+				<div class="set-sec">
+					<div class="set-lbl">ARC TRACKER SYNC</div>
+					<div class="set-field">
+						<label for="setAppKey">APP KEY</label>
+						<input type="password" id="setAppKey" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="arc_k1_..." />
+						<button type="button" class="set-mini" data-reveal="setAppKey">SHOW</button>
+					</div>
+					<div class="set-field">
+						<label for="setUserKey">USER KEY</label>
+						<input type="password" id="setUserKey" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="arc_u1_..." />
+						<span class="set-linked hidden" id="setLinkedBadge">✓ Linked</span>
+						<button type="button" class="set-mini" data-reveal="setUserKey">SHOW</button>
+					</div>
+					<p class="set-note">
+						🔒 Stored only on this device in <code>localStorage</code>. Your keys are never uploaded to GitHub or any server except ARC Tracker. Enable the <code>hideout:read</code> scope for live Workshop station levels.
+					</p>
+				</div>
+
+				<div class="set-sec">
+					<div class="set-lbl">SYNC MODE</div>
+					<div class="set-seg3" id="setSyncMode">
+						<button type="button" data-smode="overlay"><b>OVERLAY</b><span>FAST · 15S</span></button>
+						<button type="button" data-smode="link"><b>LINK</b><span>STANDARD · 90S</span></button>
+						<button type="button" data-smode="custom"><b>CUSTOM</b><span>USE INTERVAL</span></button>
+					</div>
+					<div class="set-ivs" id="setCustomIvs">
+						<button type="button" data-iv="15">15s</button>
+						<button type="button" data-iv="30">30s</button>
+						<button type="button" data-iv="60">60s</button>
+						<button type="button" data-iv="120">2 min</button>
+						<button type="button" data-iv="300">5 min</button>
+					</div>
+				</div>
+
+				<div class="set-sec set-row2">
+					<div>
+						<div class="set-lbl">REGION</div>
+						<select id="setRegion" class="set-select" aria-label="Server Region">
+							<option value="north-america">North America</option>
+							<option value="europe">Europe</option>
+							<option value="brazil">Brazil</option>
+							<option value="east-asia">East Asia</option>
+							<option value="oceania">Oceania</option>
+						</select>
+					</div>
+					<div>
+						<div class="set-lbl">CLOCK</div>
+						<div class="set-seg2" id="setClock">
+							<button type="button" data-clk="12h">12h</button>
+							<button type="button" data-clk="24h">24h</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="set-sec">
+					<div class="set-toggle-row">
+						<div>
+							<div class="set-tname">Keep Screen Awake</div>
+							<div class="set-tsub" id="wakeLockSub">Prevents auto-lock while open during raids</div>
+						</div>
+						<label class="pwa-switch">
+							<input type="checkbox" id="setWakeLock" />
+							<span></span>
+						</label>
+					</div>
+				</div>
+
+				<div class="set-sec">
+					<div class="set-lbl">TRANSFER TO IPAD / IPHONE</div>
+					<button type="button" class="set-transfer" id="btnCopySetup">
+						<span>🔗 Copy Setup Link (iPhone ↔ iPad)</span>
+						<small>Encodes keys &amp; preferences in a private #setup hash — never sent to GitHub</small>
+					</button>
+				</div>
+
+				<div class="set-install" id="setInstallCard">
+					<img src="icons/apple-touch-icon.png" alt="ARC Raiders app icon" class="set-appic" />
+					<div>
+						<b id="setInstallTitle">Add to Home Screen</b>
+						<span id="setInstallDesc">Open in Safari → tap Share → Add to Home Screen for full-screen app mode.</span>
+					</div>
+				</div>
+
+				<div class="set-actions">
+					<button type="button" class="set-btn primary" id="btnSaveSync">↻ SAVE &amp; SYNC NOW</button>
+					<button type="button" class="set-btn danger" id="btnClearKeys">CLEAR KEYS</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="pwa-toast" id="pwaToast" role="status" aria-live="polite"></div>
+
+	<script src="scripts/pwa-bridge.js"></script>
+	<script src="resources/quest-catalog.js"></script>
+	<script src="resources/item-catalog.js"></script>
+	<script src="resources/map-events-catalog.js"></script>
+	<script src="resources/hideout-catalog.js"></script>
+	<script src="scripts/widget.js"></script>
+	<script src="scripts/map-tab.js"></script>
+	<script src="scripts/workshop-tab.js"></script>
+</body>
+</html>

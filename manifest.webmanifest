@@ -1,0 +1,25 @@
+{
+  "name": "ARC Raiders Tracker",
+  "short_name": "ARC Raiders",
+  "description": "Live ARC Raiders companion tracker for iPhone and iPad — Loadout, Loot List, Stash, Quests, Map Rotations & Workshop.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0f13",
+  "theme_color": "#0c0f13",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
