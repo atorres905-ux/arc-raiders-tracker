@@ -35,13 +35,28 @@
       var c = localStorage.getItem(LS_CLOCK);
       if (c === "12h" || c === "24h") out.timeFormat = c;
     } catch (e) {}
-    out.appKey = String(out.appKey || "").trim();
-    out.userKey = String(out.userKey || "").trim();
+    out.appKey = sanitizeKey(out.appKey);
+    out.userKey = sanitizeKey(out.userKey);
     out.syncMode = out.syncMode === "overlay" || out.syncMode === "link" ? out.syncMode : "custom";
     out.customInterval = Number(out.customInterval) || 60;
     out.timeFormat = out.timeFormat === "24h" ? "24h" : "12h";
     out.wakeLock = !!out.wakeLock;
     return out;
+  }
+
+
+  // v1.0.2: key sanitising. Strips whitespace/newlines (incl. zero-width chars), surrounding quotes,
+  // and an accidental "Bearer " prefix, so pasted keys are stored exactly as ARC Tracker expects.
+  function sanitizeKey(v) {
+    var s = String(v == null ? "" : v);
+    s = s.replace(/[\u200B-\u200D\uFEFF]/g, "");
+    s = s.replace(/\s+/g, "");
+    for (var i = 0; i < 3; i++) {
+      s = s.replace(/^["'`\u201C\u201D\u2018\u2019]+|["'`\u201C\u201D\u2018\u2019]+$/g, "");
+      s = s.replace(/^Bearer/i, "");
+    }
+    s = s.replace(/^["'`\u201C\u201D\u2018\u2019]+|["'`\u201C\u201D\u2018\u2019]+$/g, "");
+    return s;
   }
 
   function saveSettings(s) {
@@ -78,8 +93,8 @@
       var payload = JSON.parse(b64uDecode(m[1]));
       if (!payload || typeof payload !== "object") return false;
       var cur = loadSettings();
-      if (typeof payload.appKey === "string") cur.appKey = payload.appKey.trim();
-      if (typeof payload.userKey === "string") cur.userKey = payload.userKey.trim();
+      if (typeof payload.appKey === "string") cur.appKey = sanitizeKey(payload.appKey);
+      if (typeof payload.userKey === "string") cur.userKey = sanitizeKey(payload.userKey);
       if (payload.syncMode === "overlay" || payload.syncMode === "link" || payload.syncMode === "custom") cur.syncMode = payload.syncMode;
       if (payload.customInterval) cur.customInterval = Number(payload.customInterval) || 60;
       if (typeof payload.region === "string" && payload.region) cur.region = payload.region;
@@ -239,6 +254,58 @@
     updateOnboarding();
   }
 
+
+  // ---------- v1.0.2: key warnings ----------
+  function keysLookSwapped(a, u) {
+    a = sanitizeKey(a).toLowerCase(); u = sanitizeKey(u).toLowerCase();
+    return a.indexOf("arc_u1_") === 0 || u.indexOf("arc_k1_") === 0;
+  }
+  function pillIsAuthError() {
+    var p = document.getElementById("syncPill");
+    return !!(p && /AUTH ERROR/i.test(p.textContent || ""));
+  }
+  function updateKeyWarnings() {
+    var ak = document.getElementById("setAppKey");
+    var uk = document.getElementById("setUserKey");
+    var warn = document.getElementById("setSwapWarn");
+    var hint = document.getElementById("setAuthHint");
+    var swapped = keysLookSwapped(ak ? ak.value : cfg.appKey, uk ? uk.value : cfg.userKey);
+    if (warn) warn.classList.toggle("hidden", !swapped);
+    if (hint) hint.classList.toggle("hidden", !pillIsAuthError());
+  }
+  function wireKeyWarnings() {
+    ["setAppKey", "setUserKey"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", updateKeyWarnings);
+      el.addEventListener("blur", function () {
+        var clean = sanitizeKey(el.value);
+        if (clean !== el.value) el.value = clean;
+        updateKeyWarnings();
+      });
+      el.addEventListener("paste", function () {
+        setTimeout(function () {
+          var clean = sanitizeKey(el.value);
+          if (clean !== el.value) el.value = clean;
+          updateKeyWarnings();
+        }, 0);
+      });
+    });
+    var swap = document.getElementById("setSwapKeys");
+    if (swap) swap.addEventListener("click", function () {
+      var ak = document.getElementById("setAppKey");
+      var uk = document.getElementById("setUserKey");
+      if (!ak || !uk) return;
+      var t = ak.value; ak.value = uk.value; uk.value = t;
+      updateKeyWarnings();
+      showToast("Keys swapped");
+    });
+    var pill = document.getElementById("syncPill");
+    if (pill && window.MutationObserver) {
+      new MutationObserver(updateKeyWarnings).observe(pill, { childList: true, characterData: true, subtree: true, attributes: true });
+    }
+  }
+
   // ---------- Settings Sheet ----------
   function populateSettingsForm() {
     cfg = loadSettings();
@@ -248,6 +315,7 @@
     if (ak) ak.value = cfg.appKey;
     if (uk) uk.value = cfg.userKey;
     if (lb) lb.classList.toggle("hidden", !(cfg.appKey && cfg.userKey));
+    updateKeyWarnings();
 
     var sbs = document.querySelectorAll("#setSyncMode button");
     for (var i = 0; i < sbs.length; i++) {
@@ -318,8 +386,8 @@
     var activeClk = document.querySelector("#setClock button.on");
 
     cfg = {
-      appKey: ak ? ak.value.trim() : cfg.appKey,
-      userKey: uk ? uk.value.trim() : cfg.userKey,
+      appKey: ak ? sanitizeKey(ak.value) : cfg.appKey,
+      userKey: uk ? sanitizeKey(uk.value) : cfg.userKey,
       syncMode: activeMode ? activeMode.getAttribute("data-smode") : cfg.syncMode,
       customInterval: activeIv ? Number(activeIv.getAttribute("data-iv")) || 60 : cfg.customInterval,
       region: reg ? reg.value : cfg.region,
@@ -327,8 +395,11 @@
       wakeLock: wl ? !!wl.checked : cfg.wakeLock
     };
     saveSettings(cfg);
+    if (ak) ak.value = cfg.appKey;
+    if (uk) uk.value = cfg.userKey;
     applyGlobals(cfg);
     requestWakeLock();
+    updateKeyWarnings();
 
     if (window.__arcMapTab) {
       if (typeof window.__arcMapTab.setRegion === "function") window.__arcMapTab.setRegion(cfg.region);
@@ -464,6 +535,7 @@
 
   // ---------- DOM Wire-up ----------
   function init() {
+    wireKeyWarnings();
     var sBtn = document.getElementById("settingsBtn");
     if (sBtn) sBtn.addEventListener("click", openSettings);
 
