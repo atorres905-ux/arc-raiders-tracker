@@ -1829,3 +1829,126 @@ body.pwa-app .mbbar {
   body.pwa-app[data-view="stash"] #pStash .stashgrid .tile.slot .nm { max-width: 60% !important; }
 }
 
+
+/* ==================== v1.0.4: ITEM DETAIL ON PHONES, WORKSHOP SUMMARY, TAB BAR ==================== */
+/* Item Detail on phones: the body is one column, but the Quests section kept its desktop placement
+   (grid-column: 2 / -1), which created an implicit second column. With auto placement that pushed the
+   Item info section into a ~30px sliver on the left, so its labels spilled over Crafting and
+   Recycle & salvage. Give every section the full width in normal flow, in source order. */
+/* v1.0.4: applies on iPad too — Metal Parts / craftable materials were broken there as well */
+@media all {
+  body.pwa-app .dhost .dbody.mat,
+  body.pwa-app .dhost .dbody.wpn {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 12px 14px 12px 16px !important;
+  }
+  body.pwa-app .dhost .dbody.mat > *,
+  body.pwa-app .dhost .dbody.wpn > * {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  body.pwa-app .dhost .dbody .dsec { overflow: visible !important; }
+  /* Stat tiles: auto heights, labels may wrap with a real line-height, gap before the value */
+  body.pwa-app .dhost .dstats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  body.pwa-app .dhost .dstat {
+    min-width: 0 !important;
+    height: auto !important;
+    gap: 5px !important;
+    padding: 8px 10px !important;
+    justify-content: flex-start;
+  }
+  body.pwa-app .dhost .dstat > span {
+    line-height: 1.4 !important;
+    white-space: normal !important;
+    overflow-wrap: break-word;
+    letter-spacing: 0.1em !important;
+  }
+  body.pwa-app .dhost .dstat b {
+    line-height: 1.3 !important;
+    white-space: normal !important;
+    overflow-wrap: break-word;
+  }
+  body.pwa-app .dhost .dstat.dfound b,
+  body.pwa-app .dhost .dstat.dfound b .sm { line-height: 1.4 !important; overflow-wrap: break-word; }
+  body.pwa-app .dhost .dinfo-sec .dnote { line-height: 1.45 !important; margin-top: 2px; }
+  body.pwa-app .dhost .dbody .dquestgrid { grid-template-columns: 1fr !important; }
+  body.pwa-app .dhost .dbody .dq2 .qn2 small { line-height: 1.45; white-space: normal; overflow-wrap: break-word; }
+  body.pwa-app .dhost .dbody .dq2 .qn2 b { line-height: 1.3; white-space: normal; }
+  body.pwa-app .dhost .dbody .drow .dn { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.3; }
+  /* Footer stays at the end of the scroll; give the end of the sheet room above the home indicator */
+  body.pwa-app .dhost .dcard { scroll-padding-bottom: calc(var(--sab) + 12px); }
+  body.pwa-app .dhost .dfoot {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 10px 16px calc(12px + var(--sab)) 18px !important;
+    line-height: 1.4;
+  }
+}
+@media (max-width: 767px) {
+  body.pwa-app .dhost .dcard { padding-bottom: 0 !important; }
+}
+
+/* Workshop summary pills: one aligned row, equal height, centered text; wraps cleanly when narrow.
+   On phones the WORKSHOP title takes its own line and the three pills share the next row. */
+body.pwa-app .worktab .wbar,
+#pWork .wbar {
+  height: auto !important;
+  min-height: 0;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  row-gap: 8px !important;
+}
+body.pwa-app .worktab .wsum,
+#pWork .wsum {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  align-content: center;
+  gap: 6px 8px !important;
+  max-width: 100%;
+}
+body.pwa-app .worktab .wsum .ws,
+#pWork .wsum .ws {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 10px !important;
+  line-height: 1 !important;
+  vertical-align: middle;
+  margin: 0 !important;
+  position: static !important;
+  top: auto !important;
+  transform: none !important;
+}
+@media (max-width: 767px) {
+  body.pwa-app .worktab .wbar,
+  #pWork .wbar { padding: 9px 12px !important; }
+  body.pwa-app .worktab .wtitle,
+  #pWork .wtitle { flex: 0 0 100%; }
+  body.pwa-app .worktab .wsum,
+  #pWork .wsum { margin-left: 0 !important; flex: 1 1 100%; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app .worktab .wsum .ws, #pWork .wsum .ws { height: 20px; min-height: 20px; }
+}
+
+/* Bottom tab bar on iPhone portrait: keep labels and the active outline above the home indicator */
+@media (max-width: 767px) {
+  body.pwa-app .mbbar {
+    padding: 6px max(6px, var(--sar)) calc(8px + var(--sab)) max(6px, var(--sal)) !important;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+  body.pwa-app .mbbar .mbt { overflow: visible; }
+  body.pwa-app .main {
+    padding-bottom: calc(84px + var(--sab)) !important;
+  }
+}
