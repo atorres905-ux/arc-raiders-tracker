@@ -1952,3 +1952,66 @@ body.pwa-app .worktab .wsum .ws,
     padding-bottom: calc(84px + var(--sab)) !important;
   }
 }
+
+/* ==================== v1.0.5 ====================
+   Scroll end stopped short: #app is position:absolute; inset:0 (widget.css), so it is exactly one
+   viewport tall and never grows. .main (flex: 1 1 auto) was therefore only as tall as the space
+   under the header, and tab content overflowed it visibly. The viewport's scrollable overflow
+   includes that overflow, but NOT .main's padding-bottom (84px + home indicator), which sits at
+   the bottom of .main's own box. So max scroll ended with the last content at the very bottom of
+   the screen, behind the fixed tab bar (Workshop: Research Station / Workbench cut in half).
+   Fix: let .main and the tab panels size to their content, so .main's bottom padding comes after
+   the last content and is part of the scrollable height. Independent of vh/dvh accuracy. */
+body.pwa-app .main {
+  flex: 0 0 auto !important;
+  height: auto !important;
+}
+body.pwa-app .main > .maptab,
+body.pwa-app .main > .worktab,
+body.pwa-app .main #pMap,
+body.pwa-app .main #pWork {
+  height: auto !important;
+}
+/* Overview / Loot List side column kept fixed widget heights (e.g. height: calc(var(--u) * 30)),
+   so Safe Pocket / Loot List / Tracked Resources spilled below it. */
+body.pwa-app .main > .cSide,
+body.pwa-app .main .cSide,
+body.pwa-app .main #sideFull {
+  height: auto !important;
+}
+/* Workshop requirement names: long single words ("Mechanical Components", "Magnetic Accelerator",
+   "Emperor Module"...) overflowed the narrow tile and were clipped by .mat { overflow: hidden }. */
+body.pwa-app #pWork .mat .mn,
+body.pwa-app .worktab .mat .mn {
+  max-width: 100%;
+  white-space: normal !important;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.15;
+}
+/* Three requirements side by side in a half-width card leave ~47-55px per tile on large iPhones,
+   too narrow for words like "Mechanical" / "Battered". Let those cards span the full row so each tile is wide enough.
+   (Keeping 3 tiles in one row also avoids a WebKit 3x paint glitch seen with a 2 + 1 tile layout.) */
+@media (max-width: 767px) {
+  body.pwa-app #pWork .wgrid > .scard:has(> .mats[data-m="3"]) {
+    grid-column: 1 / -1 !important;
+  }
+  body.pwa-app #pWork .mat .mn { font-size: 11px; }
+}
+
+/* Raid Intel countdown row: .ribar is flex: 0 0 260px, so on phones the progress bar and the
+   percentage label ("24%") ran past the right edge of the card. */
+body.pwa-app .ricd { min-width: 0; max-width: 100%; }
+body.pwa-app .ricd .ribar {
+  flex: 1 1 0 !important;
+  min-width: 24px;
+  max-width: 260px;
+}
+body.pwa-app .ricd .ripct { flex: 0 0 auto; white-space: nowrap; }
+body.pwa-app .ricd .ricdt { flex: 0 0 auto; }
+@media (max-width: 767px) {
+  body.pwa-app .ricd { gap: 8px; }
+}
