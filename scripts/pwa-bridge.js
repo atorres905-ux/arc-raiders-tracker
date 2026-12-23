@@ -446,11 +446,16 @@
       if (dm && !dm.classList.contains("hidden")) return true;
       var pm = document.getElementById("pickModal");
       if (pm && !pm.classList.contains("hidden")) return true;
+      // v1.0.3: never pull-to-refresh while Raid Intel / Item Detail is open
+      if (document.querySelector(".dhost")) return true;
       return false;
+    }
+    function inSheet(t) {
+      return !!(t && t.closest && t.closest(".dhost, .ri-docked, .set-backdrop, .sheet, .pick"));
     }
 
     document.addEventListener("touchstart", function (e) {
-      if (e.touches.length !== 1 || modalOpen()) return;
+      if (e.touches.length !== 1 || modalOpen() || inSheet(e.target)) return;
       if (scrollTopNow() > 2) return;
       startY = e.touches[0].clientY;
       pulling = true;
@@ -531,6 +536,52 @@
       sheet.style.transform = "";
       if (dy > 70) { commitSettings(false); closeSettings(); }
     }, { passive: true });
+  }
+
+
+  // ---------- v1.0.3: Swipe-down to dismiss Raid Intel / Item Detail sheets ----------
+  // Starts only from the sheet header, or from the content when it is scrolled to the top.
+  // Never calls preventDefault, so inner scrolling is never blocked.
+  function initDetailSwipe() {
+    var card = null, y0 = 0, x0 = 0, dy = 0, active = false, fromHead = false;
+    document.addEventListener("touchstart", function (e) {
+      active = false;
+      if (e.touches.length !== 1) return;
+      var t = e.target;
+      var host = t.closest && t.closest(".dhost");
+      if (!host) return;
+      card = host.querySelector(".dcard");
+      if (!card) return;
+      fromHead = !!(t.closest(".rihead, .dhead"));
+      if (!fromHead && card.scrollTop > 0) return;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; active = true;
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!active || !card) return;
+      var d = e.touches[0].clientY - y0;
+      var dx = e.touches[0].clientX - x0;
+      if (!fromHead && (card.scrollTop > 0 || d < 0)) { active = false; card.style.removeProperty("transform"); card.classList.remove("pwa-dragging"); return; }
+      if (Math.abs(dx) > Math.abs(d) && dy === 0) { active = false; return; }
+      dy = Math.max(0, d);
+      if (dy > 4) {
+        card.classList.add("pwa-dragging");
+        card.style.setProperty("transform", "translateY(" + Math.round(dy) + "px)", "important");
+      }
+    }, { passive: true });
+    function end() {
+      if (!active || !card) { active = false; return; }
+      active = false;
+      var c = card;
+      c.classList.remove("pwa-dragging");
+      c.style.removeProperty("transform");
+      if (dy > 80) {
+        var closeBtn = c.querySelector("[data-riclose], .dclose, [data-close]");
+        if (closeBtn) closeBtn.click();
+      }
+      dy = 0;
+    }
+    document.addEventListener("touchend", end, { passive: true });
+    document.addEventListener("touchcancel", end, { passive: true });
   }
 
   // ---------- DOM Wire-up ----------
@@ -669,6 +720,7 @@
     syncBottomBar();
     initPullToRefresh();
     initSheetSwipe();
+    initDetailSwipe();
 
     if (cfg.wakeLock) requestWakeLock();
     if (pendingSetupToast) {
