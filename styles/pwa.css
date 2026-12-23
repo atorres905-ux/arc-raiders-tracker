@@ -2015,3 +2015,143 @@ body.pwa-app .ricd .ricdt { flex: 0 0 auto; }
 @media (max-width: 767px) {
   body.pwa-app .ricd { gap: 8px; }
 }
+
+/* ==================== v1.0.6: STASH REDESIGN (Option A) ==================== */
+/* Pop-up panels (.overlay) were position:absolute inside #app, which is one viewport tall and scrolls
+   with the page, so a panel opened while scrolled down appeared off-screen above (Stash search). */
+body.pwa-app .overlay { position: fixed !important; inset: 0 !important; }
+
+body.pwa-app #pStash .stools, body.pwa-app #pStash .stsidesearch { display: none; }
+body.pwa-app #pStash .stq { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px 0 12px; background: #1a1d1a; border: 1px solid var(--line); border-radius: 4px; }
+body.pwa-app #pStash .stq:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+body.pwa-app #pStash .stq-mag { flex: 0 0 auto; width: 18px; height: 18px; stroke: #9a978c; fill: none; stroke-width: 2; }
+body.pwa-app #pStash .stq:focus-within .stq-mag { stroke: var(--accent); }
+body.pwa-app #pStash .stq-in { flex: 1 1 auto; min-width: 0; width: 100%; height: 100%; border: 0; outline: 0; background: transparent; color: #e8e2d2; font: 400 16px var(--font); padding: 0; margin: 0; -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; }
+body.pwa-app #pStash .stq-in::placeholder { color: #7d7a70; }
+body.pwa-app #pStash .stq-in::-webkit-search-cancel-button, body.pwa-app #pStash .stq-in::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+body.pwa-app #pStash .stq-clear { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #343833; color: #cfcabd; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+body.pwa-app #pStash .stq-clear[hidden] { display: none; }
+body.pwa-app #pStash .stsort { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 5px; height: 44px; padding: 0 10px; background: var(--panel); border: 1px solid var(--line); color: #cfcabd; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+body.pwa-app #pStash .stsort select { -webkit-appearance: none; appearance: none; border: 0; outline: 0; background: transparent; color: var(--accent); font: 700 12px var(--font); letter-spacing: .08em; text-transform: uppercase; padding: 0 12px 0 0; background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%); background-position: calc(100% - 5px) 50%, 100% 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+body.pwa-app #pStash .stsort select option { color: #151614; }
+body.pwa-app #pStash .stcount { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #9a978c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.pwa-app #pStash .stcount b { color: #e8e2d2; font-weight: 700; }
+body.pwa-app #pStash .stview { flex: 0 0 auto; display: flex; border: 1px solid var(--line); }
+body.pwa-app #pStash .stview button { width: 32px; height: 26px; display: flex; align-items: center; justify-content: center; color: #7d7a70; font-size: 14px; }
+body.pwa-app #pStash .stview button.on { background: var(--accent); color: #151614; }
+
+/* Cards / rows */
+body.pwa-app[data-view="stash"] #pStash .stashgrid.stgrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: auto !important; gap: 8px !important; align-content: start; justify-content: stretch; overflow: visible !important; }
+body.pwa-app[data-view="stash"] #pStash .stashgrid.stgrid.stlist { grid-template-columns: minmax(0, 1fr) !important; gap: 4px !important; }
+body.pwa-app #pStash .stcard { position: relative; display: flex; align-items: center; gap: 8px; min-height: 76px; padding: 6px 8px; background: var(--slot, #232623); border: 1px solid var(--line); border-left: 4px solid var(--rc, var(--line)); color: var(--cream); text-align: left; overflow: hidden; min-width: 0; }
+body.pwa-app #pStash .stcard .rar { position: absolute; right: 0; top: 0; width: 0; height: 0; border-style: solid; border-width: 0 12px 12px 0; border-color: transparent var(--rc, transparent) transparent transparent; z-index: 2; }
+body.pwa-app #pStash .stcard .th { flex: 0 0 58px; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.22); }
+body.pwa-app #pStash .stcard .th img { max-width: 54px; max-height: 54px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.65)); }
+body.pwa-app #pStash .stcard .tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+body.pwa-app #pStash .stcard .nm { font-size: 14px; font-weight: 700; line-height: 1.15; color: var(--cream, #e8e2d2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+body.pwa-app #pStash .stcard .qty, body.pwa-app #pStash .strowitem .qty { font-weight: 700; color: #e8e2d2; background: rgba(0,0,0,.45); font-variant-numeric: tabular-nums; }
+body.pwa-app #pStash .stcard .qty { font-size: 13px; padding: 0 6px; line-height: 1.4; }
+body.pwa-app #pStash .strowitem { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 4px 12px 4px 8px; background: var(--slot, #232623); border: 1px solid var(--line); border-left: 4px solid var(--rc, var(--line)); color: var(--cream); text-align: left; min-width: 0; }
+body.pwa-app #pStash .strowitem .th { flex: 0 0 48px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+body.pwa-app #pStash .strowitem .th img { max-width: 46px; max-height: 46px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.65)); }
+body.pwa-app #pStash .strowitem .tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+body.pwa-app #pStash .strowitem .nm { font-size: 15px; font-weight: 700; line-height: 1.15; color: var(--cream, #e8e2d2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.pwa-app #pStash .strowitem .sub { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8d8a80; margin-top: 3px; }
+body.pwa-app #pStash .strowitem .sub em { font-style: normal; color: var(--rc); }
+body.pwa-app #pStash .strowitem .qty { flex: 0 0 auto; font-size: 16px; padding: 1px 8px; }
+body.pwa-app #pStash .stsec { grid-column: 1 / -1; position: sticky; top: calc(var(--sttop, 60px) + var(--sttools, 0px) - 1px); z-index: 10; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 4px; margin: 4px 0 -2px; background: #0c0f13; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #e8e2d2; border-bottom: 1px solid #262925; }
+body.pwa-app #pStash .stsec i { width: 4px; height: 14px; background: var(--accent); flex: 0 0 auto; }
+body.pwa-app #pStash .stsec img { width: 16px; height: 16px; object-fit: contain; opacity: .85; }
+body.pwa-app #pStash .stsec .n { margin-left: auto; color: #9a978c; letter-spacing: .06em; }
+body.pwa-app #pStash .stempty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 48px 24px 20px; color: #9a978c; }
+body.pwa-app #pStash .stempty .ic { width: 64px; height: 64px; border-radius: 50%; border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; }
+body.pwa-app #pStash .stempty .ic svg { width: 28px; height: 28px; }
+body.pwa-app #pStash .stempty h3 { margin: 4px 0 0; font-size: 18px; color: #e8e2d2; font-weight: 700; letter-spacing: .04em; }
+body.pwa-app #pStash .stempty p { margin: 0; font-size: 14px; line-height: 1.4; }
+body.pwa-app #pStash .stempty-btn { margin-top: 6px; padding: 10px 18px; border: 1px solid var(--accent); color: var(--accent); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+body.pwa-app #pStash .stashgrid.stgrid > .wempty { grid-column: 1 / -1; }
+
+/* ---------- Phones (portrait and landscape): Option A ---------- */
+@media (max-width: 767px), (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app[data-view="stash"] #pStash > h2 { display: none !important; }
+  body.pwa-app[data-view="stash"] #pStash .stashside { display: none !important; }
+  body.pwa-app[data-view="stash"] #pStash .stashbody { display: block !important; }
+  body.pwa-app[data-view="stash"] #pStash .stashmain { width: 100% !important; min-width: 0 !important; }
+  body.pwa-app[data-view="stash"] #pStash .stools { display: block; position: sticky; top: var(--sttop, 60px); z-index: 15; background: #0c0f13; padding: 8px 0 6px; margin: 0; }
+  body.pwa-app[data-view="stash"] #pStash .stools::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: linear-gradient(#0c0f13, rgba(12,15,19,0)); pointer-events: none; }
+  body.pwa-app #pStash .strow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; }
+  body.pwa-app #pStash .strow .stq { grid-column: 1; grid-row: 1; }
+  body.pwa-app #pStash .strow .stsort { grid-column: 2; grid-row: 1; }
+  body.pwa-app #pStash .strow .stcount { grid-column: 1; grid-row: 2; padding-left: 2px; }
+  body.pwa-app #pStash .strow .stview { grid-column: 2; grid-row: 2; justify-self: end; }
+  body.pwa-app #pStash .stchips { grid-column: 1 / -1; grid-row: 3; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 0 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); }
+  body.pwa-app #pStash .stchips::-webkit-scrollbar { display: none; }
+  body.pwa-app #pStash .stchip { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px 0 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 17px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #cfcabd; white-space: nowrap; }
+  body.pwa-app #pStash .stchip .scico { width: 18px; height: 18px; object-fit: contain; opacity: .8; }
+  body.pwa-app #pStash .stchip .scc { color: #8d8a80; font-variant-numeric: tabular-nums; }
+  body.pwa-app #pStash .stchip.on { background: var(--accent); border-color: var(--accent); color: #151614; font-weight: 700; }
+  body.pwa-app #pStash .stchip.on .scico { opacity: 1; filter: brightness(0); }
+  body.pwa-app #pStash .stchip.on .scc { color: #151614; }
+  body.pwa-app[data-view="stash"] #pStash .stashgrid.stgrid .stcard { width: auto !important; height: auto !important; max-width: none !important; }
+}
+@media (max-width: 390px) {
+  body.pwa-app #pStash .stcard .th { flex-basis: 46px; width: 46px; height: 50px; }
+  body.pwa-app #pStash .stcard .th img { max-width: 44px; max-height: 46px; }
+  body.pwa-app #pStash .stcard { gap: 6px; padding: 6px; }
+  body.pwa-app #pStash .stcard .nm { font-size: 13px; }
+  body.pwa-app #pStash .stsort { padding: 0 8px; }
+}
+
+/* ---------- iPhone landscape: one compact toolbar row, continuous multi-column grid ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app[data-view="stash"] #pStash { margin-top: 6px; }
+  body.pwa-app[data-view="stash"] #pStash .stools { padding: 6px 0 5px; }
+  body.pwa-app #pStash .strow { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
+  body.pwa-app #pStash .strow .stq { flex: 0 1 250px; min-width: 150px; height: 34px; }
+  body.pwa-app #pStash .strow .stsort { order: 2; height: 34px; padding: 0 8px; }
+  body.pwa-app #pStash .strow .stview { order: 3; }
+  body.pwa-app #pStash .strow .stview button { height: 32px; width: 30px; }
+  body.pwa-app #pStash .strow .stcount { order: 4; flex: 0 0 auto; }
+  body.pwa-app #pStash .stchips { order: 5; flex: 1 1 0; min-width: 0; }
+  body.pwa-app #pStash .stchip { height: 32px; }
+  body.pwa-app[data-view="stash"] #pStash .stashgrid.stgrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
+  body.pwa-app[data-view="stash"] #pStash .stashgrid.stgrid.stlist { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px 6px !important; }
+  body.pwa-app #pStash .stcard { min-height: 62px; padding: 5px 7px; }
+  body.pwa-app #pStash .stcard .th { flex-basis: 48px; width: 48px; height: 48px; }
+  body.pwa-app #pStash .stcard .th img { max-width: 46px; max-height: 46px; }
+  body.pwa-app #pStash .stcard .nm { font-size: 13px; }
+  /* v1.0.6: full-width sticky section headers in landscape too (same as portrait) */
+  body.pwa-app #pStash .stsec { height: 24px; margin: 2px 0 -2px; font-size: 11px; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 900px) {
+  body.pwa-app[data-view="stash"] #pStash .stashgrid.stgrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  body.pwa-app #pStash .strow .stq { flex-basis: 210px; }
+  body.pwa-app #pStash .strow .stcount { display: none; }
+}
+
+/* ---------- iPad: keep the sidebar, real search input at its top ---------- */
+@media (min-width: 768px) and (min-height: 561px) {
+  body.pwa-app[data-view="stash"] #pStash .stsidesearch { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  body.pwa-app #pStash .stsidesearch .stq { height: 40px; flex: 0 0 auto; }
+  body.pwa-app #pStash .stsidesearch .stq-in { font-size: 16px; }
+  body.pwa-app #pStash .stsiderow { display: flex; align-items: center; gap: 6px; padding: 0 2px; }
+  body.pwa-app #pStash .stsiderow .stcount { flex: 1 1 auto; min-width: 0; font-size: 11px; }
+  body.pwa-app #pStash .stsiderow .stsort { height: 28px; padding: 0 6px; }
+  body.pwa-app #pStash .stsiderow .stview button { width: 28px; height: 26px; }
+  body.pwa-app[data-view="stash"] #pStash .stashside .stashsum { display: none; }
+  /* the new search/sort row must not widen the sidebar past its normal width */
+  body.pwa-app[data-view="stash"] #pStash .stashside { min-width: 0 !important; }
+  body.pwa-app #pStash .stsidesearch { min-width: 0; max-width: 100%; }
+  body.pwa-app #pStash .stsiderow { flex-wrap: wrap; }
+  body.pwa-app #pStash .stsidesearch .stq { min-width: 0; }
+  /* keep the sidebar (with search + categories) in view while the item grid scrolls */
+  body.pwa-app[data-view="stash"] #pStash .stashside { position: sticky; top: calc(var(--sttop, 60px) + 8px); align-self: flex-start; }
+  body.pwa-app[data-view="stash"] #pStash .stashgrid.stgrid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)) !important; }
+  body.pwa-app[data-view="stash"] #pStash .stashgrid.stgrid.stlist { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.pwa-app #pStash .stsec { top: var(--sttop, 60px); }
+}
+@media (min-width: 768px) and (min-height: 561px) {
+  body.pwa-app #pStash .stcard .th { flex-basis: 50px; width: 50px; height: 52px; }
+  body.pwa-app #pStash .stcard .th img { max-width: 48px; max-height: 50px; }
+  body.pwa-app #pStash .stcard { gap: 7px; padding: 6px; min-height: 68px; }
+}

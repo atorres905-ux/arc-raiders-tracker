@@ -1396,7 +1396,6 @@
     $("stashNote").textContent = live.stashError ? live.stashError + (arr.length ? " · showing cached stash" : "") : (live.syncedAt ? "Synced " + ago(live.syncedAt) : "");
     var ch = "";
     STASH_CATS.forEach(function (c) { ch += '<button class="btn' + (stashCat === c[0] ? " on" : "") + '" data-stashcat="' + c[0] + '">' + c[1] + "</button>"; });
-    ch += '<button class="btn' + (stashQuery ? " on" : "") + '" data-stashsearch>⌕ ' + (stashQuery ? esc(stashQuery) : "Search") + "</button>";
     if (stashQuery) ch += '<button class="btn" data-stashclear>✕ Clear</button>';
     $("stashCats").innerHTML = ch;
     var sh = '<div class="stile"><span>Items</span><b>' + fmtNum(total) + "</b></div>";
@@ -1461,13 +1460,18 @@
     var ov = openOverlay(h);
     ov.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (ev.target === ov || (b && b.hasAttribute("data-close"))) closeOverlay(); });
   }
-  function openStashSearch() {
-    openKeyboard({ stashSearch: true });
-  }
 
   // ---------- overlays ----------
   var overlay = null;
   function closeOverlay() { if (overlay) { overlay.remove(); overlay = null; } render(); }
+  // v1.0.6: an overlay that is not visible in the viewport (e.g. left over off-screen) must not swallow taps.
+  function overlayOnScreen() {
+    if (!overlay || !overlay.isConnected) { overlay = null; return false; }
+    var cs = getComputedStyle(overlay);
+    if (cs.display === "none" || cs.visibility === "hidden") return false;
+    var r = overlay.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+  }
   function openOverlay(html) {
     closeOverlay();
     overlay = document.createElement("div");
@@ -1711,7 +1715,7 @@
   // ---------- global events ----------
   document.addEventListener("click", function (ev) {
     if (detailOverlay) return;
-    if (overlay) return;
+    if (overlay && overlayOnScreen()) return;
     var qb = ev.target.closest && ev.target.closest("[data-quest],[data-questtab],[data-questsearch],[data-questclear]");
     if (qb) {
       if (qb.hasAttribute("data-quest")) questSel = qb.getAttribute("data-quest");
@@ -1733,7 +1737,6 @@
     if (b.hasAttribute("data-liveview") || b.hasAttribute("data-livechip")) { state.manualView = false; saveState(); return render(); }
     if (b.hasAttribute("data-stashitem")) return openStashItem(b.getAttribute("data-stashitem"), b.getAttribute("data-c"));
     if (b.hasAttribute("data-stashcat")) { stashCat = b.getAttribute("data-stashcat"); stashPage = 0; return render(); }
-    if (b.hasAttribute("data-stashsearch")) return openStashSearch();
     if (b.hasAttribute("data-stashclear")) { stashQuery = ""; stashPage = 0; return render(); }
     if (b.hasAttribute("data-stashpg")) { stashPage += Number(b.getAttribute("data-stashpg")); return render(); }
     if (b.hasAttribute("data-zone") && showingLive()) return openLiveSlot(b.getAttribute("data-zone"), Number(b.getAttribute("data-idx")));
@@ -1949,36 +1952,206 @@
       return true;
     });
   }
+  // ======================= v1.0.6: Stash redesign (Option A) =======================
+  // Phones (portrait + landscape): sticky toolbar with a real search input, sort, grid/list toggle and
+  // scrollable category chips; full-width grid (2 cols portrait, 3 at 844 landscape, 4 at 956 landscape).
+  // iPad: keeps the sidebar, with the real search input at the top of the sidebar.
+  var STASH_CHIP_ORDER = ["all", "weapon", "ammo", "mods", "quick", "keys", "material", "misc", "augment", "shield"];
+  var STASH_SECTION_ORDER = ["augment", "shield", "weapon", "ammo", "mods", "quick", "keys", "material", "misc"];
+  var STASH_ALIAS = { ammo: "ammo ammunition", material: "crafting materials craft mats", mods: "mods modifications mod", quick: "quick use", keys: "keys key", weapon: "weapons weapon guns" };
+  var STASH_RAR_RANK = { legendary: 5, epic: 4, rare: 3, uncommon: 2, common: 1 };
+  var stashSort = "rarity", stashView = "grid";
+  try { var _ss = localStorage.getItem("arcStashSort"); if (/^(rarity|name|qty)$/.test(_ss || "")) stashSort = _ss; } catch (e) {}
+  try { var _sv = localStorage.getItem("arcStashView"); if (/^(grid|list)$/.test(_sv || "")) stashView = _sv; } catch (e) {}
+  var MAG_SVG = '<svg class="stq-mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+
+  function stashIsPhone() {
+    var w = window.innerWidth, h = window.innerHeight;
+    return w <= 767 || (w > h && h <= 560);
+  }
+  function stashNorm(s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+  function stashMatches(e, q) {
+    if (!q) return true;
+    var nm = stashNorm(itemName(e.id));
+    if (nm.indexOf(q) >= 0) return true;
+    var c = stashCatV2(e);
+    if (stashNorm(stashCatLabel(c)).indexOf(q) >= 0) return true;
+    if (q.length >= 3 && (STASH_ALIAS[c] || "").indexOf(q) >= 0) return true;
+    var t = catItem(e.id); if (t && t.type && stashNorm(t.type).indexOf(q) >= 0) return true;
+    return false;
+  }
+  function stashSortList(list) {
+    var arr = list.slice();
+    var byName = function (a, b) { return itemName(a.id).localeCompare(itemName(b.id)) || (b.c - a.c); };
+    if (stashSort === "name") arr.sort(byName);
+    else if (stashSort === "qty") arr.sort(function (a, b) { return (b.c - a.c) || byName(a, b); });
+    else arr.sort(function (a, b) { return ((STASH_RAR_RANK[itemRar(b.id)] || 0) - (STASH_RAR_RANK[itemRar(a.id)] || 0)) || byName(a, b); });
+    return arr;
+  }
+  function stashSearchBoxHtml(id) {
+    return '<div class="stq">' + MAG_SVG +
+      '<input type="search" inputmode="search" id="' + id + '" class="stq-in" placeholder="Search stash" aria-label="Search stash by name or category" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="' + esc(stashQuery) + '">' +
+      '<button type="button" class="stq-clear" data-stqclear aria-label="Clear search"' + (stashQuery ? "" : " hidden") + '>✕</button></div>';
+  }
+  function ensureStashTools() {
+    var p = $("pStash"); if (!p) return;
+    if (!$("stashTools")) {
+      var t = document.createElement("div");
+      t.id = "stashTools"; t.className = "stools";
+      t.innerHTML = '<div class="strow">' + stashSearchBoxHtml("stashQ") +
+        '<label class="stsort"><span class="stsort-ic" aria-hidden="true">⇅</span><select id="stashSort" aria-label="Sort stash"><option value="rarity">Rarity</option><option value="name">Name</option><option value="qty">Quantity</option></select></label>' +
+        '<span class="stcount" id="stashCount"></span>' +
+        '<span class="stview" role="group" aria-label="View"><button type="button" data-stview="grid" aria-label="Grid view">▦</button><button type="button" data-stview="list" aria-label="List view">☰</button></span>' +
+        '<div class="stchips" id="stashChips"></div></div>';
+      p.insertBefore(t, p.querySelector(".stashbody"));
+      $("stashSort").value = stashSort;
+    }
+    var side = p.querySelector(".stashside");
+    if (side && !$("stashSideSearch")) {
+      var s = document.createElement("div");
+      s.id = "stashSideSearch"; s.className = "stsidesearch";
+      s.innerHTML = stashSearchBoxHtml("stashQ2") + '<div class="stsiderow"><span class="stcount" id="stashCount2"></span>' +
+        '<label class="stsort slim"><span class="stsort-ic" aria-hidden="true">⇅</span><select id="stashSort2" aria-label="Sort stash"><option value="rarity">Rarity</option><option value="name">Name</option><option value="qty">Quantity</option></select></label>' +
+        '<span class="stview" role="group" aria-label="View"><button type="button" data-stview="grid" aria-label="Grid view">▦</button><button type="button" data-stview="list" aria-label="List view">☰</button></span></div>';
+      side.insertBefore(s, side.firstChild);
+      $("stashSort2").value = stashSort;
+    }
+  }
+  function stashCardHtml(e, list) {
+    var nm = itemName(e.id), r = itemRar(e.id), c = stashCatV2(e);
+    var attrs = ' data-r="' + esc(r) + '" data-stashitem="' + esc(e.id) + '" data-c="' + e.c + '" data-detail="' + esc(catalogId(e.id, nm)) + '" style="--rc:var(--r-' + esc(r) + ')"';
+    if (list) {
+      return '<button class="strowitem" ' + attrs + '><span class="th">' + iconImg(e.id, nm, "stico") + '</span><span class="tx"><span class="nm">' + esc(nm) + '</span><span class="sub"><em>' + esc(r) + '</em> · ' + esc(stashCatLabel(c)) + '</span></span><span class="qty">×' + fmtNum(e.c) + "</span></button>";
+    }
+    return '<button class="stcard" ' + attrs + '><span class="rar"></span><span class="th">' + iconImg(e.id, nm, "stico") + '</span><span class="tx"><span class="nm">' + esc(nm) + '</span><span class="qty">×' + fmtNum(e.c) + "</span></span></button>";
+  }
+  function stashSecHtml(c, sub, inline) {
+    var icon = (STASH_CATS_V2.filter(function (x) { return x[0] === c; })[0] || [])[2] || "AllItems";
+    var items = sub.reduce(function (t, e) { return t + e.c; }, 0);
+    return '<div class="stsec' + (inline ? " inline" : "") + '"><i></i><img alt="" src="resources/stashcats/' + icon + '.png"><span class="stsec-l">' + esc(stashCatLabel(c)) + '</span><span class="stsec-c">· ' + sub.length + '</span><span class="n">' + fmtNum(items) + " items</span></div>";
+  }
   function renderStashV2() {
     if (document.body.getAttribute("data-view") !== "stash") return;
+    ensureStashTools();
+    var phone = stashIsPhone();
+    document.body.classList.toggle("stash-phone", phone);
+    var p = $("pStash");
+    p.classList.toggle("stlist", stashView === "list");
     var arr = live.stash || [];
-    var counts = { all: arr.length };
-    arr.forEach(function (e) { var c = stashCatV2(e); counts[c] = (counts[c] || 0) + 1; });
     if (STASH_CATS_V2.every(function (c) { return c[0] !== stashCat; })) stashCat = "all";
+    var q = stashNorm(stashQuery);
+    // chip counts reflect the current search
+    var qMatched = arr.filter(function (e) { return stashMatches(e, q); });
+    var counts = { all: qMatched.length };
+    qMatched.forEach(function (e) { var c = stashCatV2(e); counts[c] = (counts[c] || 0) + 1; });
+    var chipHtml = "";
+    STASH_CHIP_ORDER.forEach(function (id) {
+      var c = STASH_CATS_V2.filter(function (x) { return x[0] === id; })[0];
+      var label = id === "all" ? "All" : (id === "ammo" ? "Ammo" : id === "material" ? "Crafting" : c[1]);
+      chipHtml += '<button type="button" class="btn stchip' + (stashCat === id ? " on" : "") + '" data-stashcat="' + id + '"><img class="scico" alt="" src="resources/stashcats/' + c[2] + '.png"><span class="scl">' + label + '</span><span class="scc">' + (counts[id] || 0) + "</span></button>";
+    });
+    var chips = $("stashChips"), sl = chips.scrollLeft;
+    if (chips.getAttribute("data-h") !== chipHtml) { chips.innerHTML = chipHtml; chips.setAttribute("data-h", chipHtml); chips.scrollLeft = sl; }
+    // sidebar categories (iPad)
     var ch = "";
+    var sideCounts = { all: arr.length };
+    arr.forEach(function (e) { var c = stashCatV2(e); sideCounts[c] = (sideCounts[c] || 0) + 1; });
     STASH_CATS_V2.forEach(function (c) {
-      ch += '<button class="btn scat' + (stashCat === c[0] ? " on" : "") + '" data-stashcat="' + c[0] + '"><img class="scico" alt="" src="resources/stashcats/' + c[2] + '.png"><span class="scl">' + c[1] + '</span><span class="scc">' + (counts[c[0]] || 0) + "</span></button>";
+      ch += '<button class="btn scat' + (stashCat === c[0] ? " on" : "") + '" data-stashcat="' + c[0] + '"><img class="scico" alt="" src="resources/stashcats/' + c[2] + '.png"><span class="scl">' + c[1] + '</span><span class="scc">' + (sideCounts[c[0]] || 0) + "</span></button>";
     });
     $("stashCats").innerHTML = ch;
-    var sq = $("stashSearch");
-    if (!sq) { sq = document.createElement("div"); sq.id = "stashSearch"; sq.className = "stashsearch"; $("stashCats").parentElement.appendChild(sq); }
-    sq.innerHTML = '<button class="btn scat ssearch' + (stashQuery ? " on" : "") + '" data-stashsearch><span class="sglass">⌕</span><span class="scl">' + (stashQuery ? esc(stashQuery) : "Search") + "</span></button>" + (stashQuery ? '<button class="btn" data-stashclear>✕</button>' : "");
     $("stashQuests").innerHTML = "";
-    var f = stashFilteredV2(), g = $("stashGrid");
-    g.classList.add("mockstash");
-    g.style.gridTemplateColumns = ""; g.style.gridTemplateRows = "";
-    if (!f.length) { g.innerHTML = '<div class="wempty">' + (arr.length ? "No stash items match this filter." : (live.stashError ? esc(live.stashError) : "No stash data yet. Tap Sync to load your ARC Tracker stash.")) + "</div>"; $("stashPager").innerHTML = ""; return; }
-    var h = "";
-    f.forEach(function (e) {
-      var nm = itemName(e.id);
-      h += '<button class="slot tile stile2" data-r="' + esc(itemRar(e.id)) + '" data-stashitem="' + esc(e.id) + '" data-c="' + e.c + '" data-detail="' + esc(catalogId(e.id, nm)) + '"><span class="rar"></span>' + iconImg(e.id, nm, "tico") +
-        '<span class="nm">' + esc(nm) + '</span>' +
-        '<span class="ct sqty">×' + fmtNum(e.c) + "</span></button>";
-    });
-    g.innerHTML = h;
-    $("stashPager").innerHTML = "";
-  }
+    // sync inputs without disturbing typing
+    ["stashQ", "stashQ2"].forEach(function (id) { var inp = $(id); if (inp && inp.value !== stashQuery && document.activeElement !== inp) inp.value = stashQuery; });
+    document.querySelectorAll("#pStash .stq-clear").forEach(function (b) { b.hidden = !stashQuery; });
+    ["stashSort", "stashSort2"].forEach(function (id) { var s = $(id); if (s && s.value !== stashSort) s.value = stashSort; });
+    document.querySelectorAll("#pStash [data-stview]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-stview") === stashView); });
 
+    var f = arr.filter(function (e) { return (stashCat === "all" || stashCatV2(e) === stashCat) && stashMatches(e, q); });
+    var total = f.reduce(function (t, e) { return t + e.c; }, 0);
+    var countHtml = q ? '<b>' + f.length + '</b> stack' + (f.length === 1 ? "" : "s") + ' match “' + esc(stashQuery.trim()) + '” · <b>' + fmtNum(total) + '</b> items'
+      : '<b>' + f.length + '</b> stack' + (f.length === 1 ? "" : "s") + ' · <b>' + fmtNum(total) + '</b> items';
+    if ($("stashCount").innerHTML !== countHtml) $("stashCount").innerHTML = countHtml;
+    if ($("stashCount2").innerHTML !== countHtml) $("stashCount2").innerHTML = countHtml;
+    stashStickyTop();
+
+    var g = $("stashGrid");
+    g.classList.add("mockstash", "stgrid");
+    g.classList.toggle("stlist", stashView === "list");
+    g.style.gridTemplateColumns = ""; g.style.gridTemplateRows = "";
+    $("stashPager").innerHTML = "";
+    if (!f.length) {
+      var msg;
+      if (!arr.length) msg = '<div class="wempty">' + (live.stashError ? esc(live.stashError) : "No stash data yet. Tap Sync to load your ARC Tracker stash.") + "</div>";
+      else msg = '<div class="stempty"><div class="ic">' + MAG_SVG + '</div><h3>' + (q ? 'No stash items match “' + esc(stashQuery.trim()) + '”' : "No items in this category") + '</h3><p>' + (q ? "Check the spelling, or try a shorter word or a category like “ammo”, “keys” or “mods”." : "Pick another category to see your items.") + '</p>' +
+        (q ? '<button type="button" class="stempty-btn" data-stqclear>Clear search</button>' : '<button type="button" class="stempty-btn" data-stashcat="all">Show all items</button>') + "</div>";
+      g.innerHTML = msg;
+      return;
+    }
+    var list = stashView === "list";
+    var h = "";
+    if (stashCat === "all") {
+      STASH_SECTION_ORDER.forEach(function (c) {
+        var sub = f.filter(function (e) { return stashCatV2(e) === c; });
+        if (!sub.length) return;
+        h += stashSecHtml(c, sub, false);
+        stashSortList(sub).forEach(function (e) { h += stashCardHtml(e, list); });
+      });
+      // items whose category is unknown fall into misc already; nothing else to do
+    } else {
+      stashSortList(f).forEach(function (e) { h += stashCardHtml(e, list); });
+    }
+    g.innerHTML = h;
+  }
+  function stashRevealResults() {
+    var g = $("stashGrid"); if (!g) return;
+    var top = g.getBoundingClientRect().top + window.scrollY;
+    var hdr = document.querySelector(".hdr");
+    var off = (hdr ? hdr.getBoundingClientRect().bottom : 0);
+    var tl = $("stashTools"); if (tl && stashIsPhone()) off += tl.getBoundingClientRect().height;
+    var want = Math.max(0, Math.round(top - off));
+    if (window.scrollY > want) window.scrollTo(0, want);
+  }
+  function stashStickyTop() {
+    var hdr = document.querySelector(".hdr"); if (!hdr) return;
+    var b = Math.round(hdr.getBoundingClientRect().bottom);
+    document.documentElement.style.setProperty("--sttop", Math.max(0, b) + "px");
+    var t = $("stashTools");
+    var tb = t && stashIsPhone() ? Math.round(t.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty("--sttools", tb + "px");
+  }
+  window.addEventListener("scroll", function () { if (document.body.getAttribute("data-view") === "stash") stashStickyTop(); }, { passive: true });
+  window.addEventListener("resize", function () { setTimeout(stashStickyTop, 0); });
+
+  document.addEventListener("input", function (ev) {
+    var t = ev.target;
+    if (!t || (t.id !== "stashQ" && t.id !== "stashQ2")) return;
+    stashQuery = t.value; stashPage = 0;
+    renderStashV2();
+    // v1.0.6: bring the first results back below the sticky toolbar when the list was scrolled
+    stashRevealResults();
+  });
+  document.addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (!t || (t.id !== "stashSort" && t.id !== "stashSort2")) return;
+    stashSort = t.value; try { localStorage.setItem("arcStashSort", stashSort); } catch (e) {}
+    renderStashV2();
+  });
+  document.addEventListener("keydown", function (ev) {
+    var t = ev.target;
+    if (t && (t.id === "stashQ" || t.id === "stashQ2") && ev.key === "Enter") { ev.preventDefault(); t.blur(); }
+  });
+  document.addEventListener("click", function (ev) {
+    var vb = ev.target.closest && ev.target.closest("[data-stview]");
+    if (vb) { stashView = vb.getAttribute("data-stview"); try { localStorage.setItem("arcStashView", stashView); } catch (e) {} renderStashV2(); return; }
+    var cb = ev.target.closest && ev.target.closest("[data-stqclear]");
+    if (cb) {
+      stashQuery = ""; stashPage = 0;
+      ["stashQ", "stashQ2"].forEach(function (id) { var i = $(id); if (i) i.value = ""; });
+      renderStashV2();
+      var inp = $(stashIsPhone() ? "stashQ" : "stashQ2"); if (inp && cb.classList.contains("stq-clear")) inp.focus();
+    }
+  });
   // ---------- Quest tab (ARC Tracker quests page style) ----------
   var questTab = "active", questSel = null, questQuery = "";
   function questCatalogIdOf(q) { var idx = catalogIndex(); return idx.byId[qkey(q.id)] || idx.byName[qkey(q.name)] || null; }
