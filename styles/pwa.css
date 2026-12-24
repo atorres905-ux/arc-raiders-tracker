@@ -2864,3 +2864,11 @@ body.pwa-app[data-view="all"] #safeBody .safe .slot > .q {
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 880px) {
   body.pwa-app[data-view="all"] #safeBody .safe .slot > .n { font-size: 12px !important; }
 }
+
+/* ==================== v1.1.2: landscape Overview right after rotation ==================== */
+/* Equipped Loadout and Backpack are moved to the top of the left / right option C column (pwa-bridge.js),
+   so each column stacks on its own and Safe Pocket always sits 10px under Equipped Loadout, even when the
+   Backpack is taller. */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app[data-view="all"] .main > .ovcol { grid-row: 1 !important; }
+}

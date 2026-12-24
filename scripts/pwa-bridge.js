@@ -623,13 +623,15 @@
   function overviewColumnsC() {
     if (ovCBusy || !document.body.classList.contains("pwa-app")) return;
     var main = document.querySelector(".main");
+    var equip = document.getElementById("pEquip"), bag = document.getElementById("pBag");
     var safe = document.getElementById("pSafe"), wish = document.getElementById("pWish"), check = document.getElementById("pCheck");
     var status = document.getElementById("o7status"), up = document.getElementById("o7up");
-    if (!main || !safe || !wish || !check) return;
+    if (!main || !safe || !wish || !check || !equip || !bag) return;
     var on = !!(ovCMq && ovCMq.matches) && document.body.getAttribute("data-view") === "all";
     ovCBusy = true;
     try {
       if (on) {
+        ovCMark("equip", equip); ovCMark("bag", bag);
         ovCMark("safe", safe); ovCMark("wish", wish); ovCMark("check", check);
         if (status) ovCMark("status", status);
         if (up) ovCMark("up", up);
@@ -638,9 +640,13 @@
         // #o7wrap ended up inside a column. In landscape it belongs directly in .main.
         var wrap0 = document.getElementById("o7wrap");
         if (wrap0 && wrap0.parentElement && wrap0.parentElement.classList.contains("ovcol")) main.appendChild(wrap0);
-        ovCOrder(L, [safe, status, check]);
-        ovCOrder(R, [wish, up]);
+          // v1.1.2: Equipped Loadout and Backpack go at the top of the left / right column, so each column is an
+        // independent stack. Otherwise both columns start below row 1, whose height is the taller of the two
+        // top panels, and a taller Backpack leaves a gap under Equipped Loadout.
+        ovCOrder(L, [equip, safe, status, check]);
+        ovCOrder(R, [bag, wish, up]);
       } else {
+        ovCRestore("equip", equip); ovCRestore("bag", bag);
         ovCRestore("safe", safe); ovCRestore("wish", wish); ovCRestore("check", check);
         ovCRestore("status", status); ovCRestore("up", up);
         // In landscape the widget moves #o7wrap into .main; if it rotated back while the sections were
@@ -656,13 +662,66 @@
       }
     } finally { ovCBusy = false; }
   }
+  // ==================== v1.1.2: Backpack columns after rotation ====================
+  // widget.js picks the Backpack column count from the grid's current size, and the grid's height is its own
+  // content height, which depends on the column count it already has. So the choice depends on where the layout
+  // came from: loaded directly in landscape the Backpack ends up with more, shorter rows' worth of columns... see
+  // below. Rotating from portrait keeps the portrait column count (or moves one step), leaving the Backpack much
+  // taller than Equipped Loadout; row 1 of the landscape grid is as tall as the taller of the two, so Safe Pocket
+  // and Quest Loot start far below Equipped Loadout (the gap). A sync re-renders and fixes part of it.
+  // Fix: on the landscape phone Overview, re-run the widget's own column choice starting from a short grid
+  // (many columns), which lands on the same stable result as a fresh landscape load, then render once more so it
+  // settles. Done synchronously, before the frame is painted, so there is no flicker.
+  var ovBagRotated = false;
+  window.addEventListener("resize", function () { ovBagRotated = true; });
+  window.addEventListener("orientationchange", function () { ovBagRotated = true; });
+  var ovBagBusy = false, ovBagSelf = false, ovBagWasLand = false;
+  function ovCBagReflow() {
+    if (ovBagBusy || !document.body.classList.contains("pwa-app")) return;
+    var g = document.getElementById("bagGrid");
+    if (!(ovCMq && ovCMq.matches)) {
+      // back in portrait: the rotation re-render starts from the landscape column count and can land on a
+      // different portrait count (e.g. 2 instead of 3). One more plain re-render settles it on the portrait result.
+      if (!g || !ovBagWasLand || document.body.getAttribute("data-view") !== "all") { ovBagWasLand = 0; return; }
+      // keep settling for a short window: the rotation can deliver more than one resize, and a later one can
+      // land on the wrong count again
+      if (Date.now() - ovBagWasLand > 1500) { ovBagWasLand = 0; return; }
+      ovBagBusy = true; ovBagSelf = true;
+      try { window.dispatchEvent(new Event("resize")); } finally { ovBagBusy = false; setTimeout(function () { ovBagSelf = false; }, 0); }
+      return;
+    }
+    if (document.body.getAttribute("data-view") !== "all") return;
+    if (!g || !g.children.length || !g.style.gridTemplateColumns) return;
+    ovBagWasLand = Date.now();
+    ovBagBusy = true;
+    ovBagSelf = true;
+    try {
+      // plain re-render at the settled landscape size: same result a sync gives
+      window.dispatchEvent(new Event("resize"));
+    } finally { ovBagBusy = false; setTimeout(function () { ovBagSelf = false; }, 0); }
+  }
+  function ovCBagSoon() {
+    if (ovBagSelf) return; // resize events fired by the reflow itself
+    if (!ovBagRotated) return; // only after the viewport changed size / orientation since load
+    ovCBagReflow();
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(ovCBagReflow); });
+    setTimeout(ovCBagReflow, 120);
+    setTimeout(ovCBagReflow, 400);
+  }
   function initOverviewColumnsC() {
     overviewColumnsC();
     if (ovCMq) {
       if (ovCMq.addEventListener) ovCMq.addEventListener("change", overviewColumnsC); else if (ovCMq.addListener) ovCMq.addListener(overviewColumnsC);
     }
-    window.addEventListener("resize", function () { setTimeout(overviewColumnsC, 0); });
-    window.addEventListener("orientationchange", function () { setTimeout(overviewColumnsC, 0); });
+    window.addEventListener("resize", function () { setTimeout(overviewColumnsC, 0); setTimeout(ovCBagSoon, 0); });
+    window.addEventListener("orientationchange", function () { setTimeout(overviewColumnsC, 0); setTimeout(ovCBagSoon, 0); });
+    if (ovCMq) {
+      if (ovCMq.addEventListener) ovCMq.addEventListener("change", ovCBagSoon); else if (ovCMq.addListener) ovCMq.addListener(ovCBagSoon);
+    }
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { setTimeout(ovCBagSoon, 0); });
+    if (window.MutationObserver) {
+      new MutationObserver(function () { ovCBagSoon(); }).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+    }
     if (window.MutationObserver) {
       new MutationObserver(function () { overviewColumnsC(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-view"] });
     }
