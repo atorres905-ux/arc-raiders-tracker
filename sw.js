@@ -1,5 +1,5 @@
 /* ARC Raiders Tracker PWA Service Worker */
-const CACHE_NAME = "arc-raiders-pwa-v1.0.7";
+const CACHE_NAME = "arc-raiders-pwa-v1.0.8";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,8 @@ const CORE_ASSETS = [
   "./scripts/widget.js",
   "./scripts/map-tab.js",
   "./scripts/workshop-tab.js",
+  "./scripts/where.js",
+  "./resources/where-data.json",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

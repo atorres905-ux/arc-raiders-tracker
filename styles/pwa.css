@@ -2500,3 +2500,75 @@ body.pwa-app .o7li b { color: #f2a45a; font-weight: 700; font-size: 12px; }
   body.pwa-app .dhost .rihead .rititle { min-width: 0; }
   body.pwa-app .dhost .rihead .dclose { width: 48px !important; height: 48px !important; min-width: 48px !important; }
 }
+
+
+/* ==================== v1.0.8: WHERE TO FIND (approved mockups) ==================== */
+body.pwa-app 
+body.pwa-app .wtf, .wtf-needed { display: block !important; }
+body.pwa-app .wtf-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+body.pwa-app .wtf-h h3 { margin: 0 !important; display: flex; align-items: center; gap: 8px; }
+body.pwa-app .wtf-ver { font-size: 11px; color: #cfc6b2; border: 1px solid #3a3d36; border-radius: 999px; padding: 3px 9px; letter-spacing: .04em; white-space: nowrap; background: #1a1c19; }
+body.pwa-app .wtf-ver.plain { border: 0; background: none; padding: 0; color: #a9a08c; text-transform: uppercase; letter-spacing: .1em; }
+body.pwa-app .wtf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+body.pwa-app .wtf-chip { font-size: 12px; color: #e6dcc6; border: 1px solid #3a3d36; border-radius: 999px; padding: 4px 10px; background: #1c1e1b; }
+body.pwa-app .wtf-chip b { color: #f2a33a; margin-left: 3px; }
+body.pwa-app .wtf-sub { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #d6cdb8; margin: 10px 0 6px; }
+body.pwa-app .wtf-sub small { color: #a9a08c; font-weight: 600; margin-left: 4px; }
+body.pwa-app .wtf-note { font-size: 12px; color: #a9a08c; margin: -2px 0 6px; line-height: 1.4; }
+body.pwa-app .wtf-ground { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: #ece2cc; background: #1a1c19; border: 1px solid #2e312c; border-radius: 8px; padding: 9px 11px; }
+body.pwa-app .wtf-gi { color: #f2a33a; }
+body.pwa-app .wtf-best { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; }
+body.pwa-app .wtf-bc { background: #1a1c19; border: 1px solid #2e312c; border-left: 2px solid #d9a441; border-radius: 8px; padding: 7px 10px; }
+body.pwa-app .wtf-bt, .wtf-at { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+body.pwa-app .wtf-bt b, .wtf-at b { font-size: 14px; color: #f3ede0; font-weight: 700; }
+body.pwa-app .wtf-bm, .wtf-as { font-size: 12px; color: #b9b09c; margin-top: 2px; }
+body.pwa-app .wtf-amtw { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+body.pwa-app .wtf-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+body.pwa-app .wtf-bars i { display: block; width: 3px; background: #4a4d45; border-radius: 1px; }
+body.pwa-app .wtf-bars i:nth-child(1) { height: 4px; } .wtf-bars i:nth-child(2) { height: 7px; } .wtf-bars i:nth-child(3) { height: 9px; } .wtf-bars i:nth-child(4) { height: 12px; }
+body.pwa-app .wtf-bars i.on { background: #f2c14e; }
+body.pwa-app .wtf-amt { font-size: 12.5px; color: #f2c14e; font-weight: 700; }
+body.pwa-app .wtf-wide { font-size: 12px; color: #cfc6b2; border: 1px solid #3a3d36; border-radius: 999px; padding: 1px 7px; }
+body.pwa-app .wtf-cont { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 5px; }
+body.pwa-app .wtf-cr { display: flex; flex-direction: column; background: #1a1c19; border: 1px solid #2e312c; border-radius: 8px; padding: 6px 10px; }
+body.pwa-app .wtf-cn { font-size: 13.5px; color: #f3ede0; font-weight: 600; }
+body.pwa-app .wtf-ct { font-size: 11.5px; color: #b9b09c; }
+body.pwa-app .wtf-show { font-size: 12.5px; color: #f2a33a; font-weight: 700; margin-top: 6px; }
+body.pwa-app .wtf-maps { border: 1px solid #2e312c; border-radius: 9px; overflow: hidden; }
+body.pwa-app .wtf-map + .wtf-map { border-top: 1px solid #2e312c; }
+body.pwa-app .wtf-mh { display: flex; align-items: center; gap: 8px; padding: 9px 11px; background: #1a1c19; }
+body.pwa-app .wtf-mh b { font-size: 14.5px; color: #f3ede0; }
+body.pwa-app .wtf-mc { font-size: 12px; color: #a9a08c; }
+body.pwa-app .wtf-cv { width: 14px; color: #cfc6b2; font-size: 15px; text-align: center; }
+body.pwa-app .wtf-areas { padding: 0 11px 6px 33px; background: #161815; }
+body.pwa-app .wtf-ar { padding: 7px 0; border-top: 1px solid #2a2d28; }
+body.pwa-app .wtf-open { display: inline-block; margin: 4px 0 2px; font-size: 13px; font-weight: 700; color: #f2a33a; }
+body.pwa-app .wtf-mlinks { display: flex; flex-wrap: wrap; gap: 6px; }
+body.pwa-app .wtf-ml { font-size: 12.5px; font-weight: 700; color: #f2a33a; border: 1px solid rgba(242,140,40,.6); border-radius: 8px; padding: 6px 9px; background: rgba(20,22,19,.8); }
+body.pwa-app .wtf-nl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 5px; }
+body.pwa-app .wtf-nr { display: flex; flex-direction: column; background: #1a1c19; border: 1px solid #2e312c; border-radius: 8px; padding: 7px 10px; }
+body.pwa-app .wtf-nr b { font-size: 13.5px; color: #f3ede0; }
+body.pwa-app .wtf-nr span { font-size: 11.5px; color: #b9b09c; }
+body.pwa-app .wtf-map:not(.open) .wtf-areas { display: none; }
+body.pwa-app .wtf-mh, body.pwa-app .wtf-show { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body.pwa-app .wtf .wtf-cr.wtf-extra { display: none; }
+body.pwa-app .wtf.wtf-all .wtf-cr.wtf-extra { display: flex; }
+body.pwa-app .wtf-open, body.pwa-app .wtf-ml { text-decoration: none; }
+body.pwa-app .wtf-best .wtf-bc:nth-child(n+4) { display: none; }
+@media (orientation: landscape) and (max-height: 560px) { body.pwa-app .wtf-best .wtf-bc:nth-child(n+4) { display: block; } body.pwa-app .wtf-best .wtf-bc:nth-child(n+5) { display: none; } }
+body.pwa-app .wtf-unknown { display: flex; flex-direction: column; gap: 3px; background: #1a1c19; border: 1px solid #2e312c; border-left: 2px solid #6b6f66; border-radius: 8px; padding: 9px 11px; }
+body.pwa-app .wtf-unknown b { font-size: 14px; color: #f3ede0; }
+body.pwa-app .wtf-unknown span { font-size: 12.5px; color: #b9b09c; line-height: 1.4; }
+body.pwa-app .wtf-credit { margin-top: 10px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #8f8877; text-align: right; }
+/* tile hints */
+body.pwa-app .wtfhint { display: block; font-size: 10.5px; line-height: 1.25; color: #f2c14e; font-weight: 700; letter-spacing: .02em; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+body.pwa-app .o3t .wtfhint { text-align: center; margin: 1px 0 3px; font-size: 10px; }
+body.pwa-app .wrow.qloot { position: relative; }
+body.pwa-app .wrow.qloot .wtfhint { position: absolute; left: 8px; bottom: 5px; background: rgba(16,17,15,.78); border-radius: 4px; padding: 0 4px; margin: 0; z-index: 3; max-width: calc(100% - 62px); text-shadow: 0 1px 2px #000; }
+body.pwa-app #checkList .trow, body.pwa-app #wishList .wrow[data-wish] { position: relative; }
+body.pwa-app .wtfhint.tr, body.pwa-app .wtfhint.wl { position: absolute; left: 12px; bottom: 4px; margin: 0; z-index: 3; max-width: 58%; text-shadow: 0 1px 2px #000, 0 0 6px #000; background: rgba(16,17,15,.72); border-radius: 4px; padding: 0 4px; }
+/* workshop tiles: let a long hint wrap to two centred lines instead of clipping */
+body.pwa-app .o3t .wtfhint { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; overflow-wrap: anywhere; }
+@media (max-width: 400px) { body.pwa-app .wrow.qloot .wtfhint, body.pwa-app .wtfhint.tr, body.pwa-app .wtfhint.wl { font-size: 9.5px; letter-spacing: 0; } }
+/* iPad Overview shows the Loot List panels as short list rows; keep hints to the Loot List tab there */
+body.pwa-app[data-view="all"] #wishList .wtfhint, body.pwa-app[data-view="all"] #checkList .wtfhint { display: none !important; }
