@@ -2591,3 +2591,116 @@ body.pwa-app .ricard:not(:has([data-riquest])) .ribottom .amber { display: none 
 }
 /* c8: Settings code text matches the paragraph line spacing */
 .set-note code, .set-hint code, .set-warn code, .ob-text code { font-size: 0.92em !important; line-height: inherit !important; }
+
+/* ==================== v1.1.0 (approved mockups in mockups/v110/) ==================== */
+/* --- ovfix-phone.css --- */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app[data-view="all"] .main { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; align-items: start !important; }
+  body.pwa-app[data-view="all"] .main > .col { display: contents !important; }
+  body.pwa-app[data-view="all"] #sideFull, body.pwa-app[data-view="all"] #sideFull.hidden { display: contents !important; }
+  body.pwa-app[data-view="all"] #compactSide { display: none !important; }
+  body.pwa-app[data-view="all"] #pEquip { grid-column: 1; grid-row: 1; }
+  body.pwa-app[data-view="all"] #pBag { grid-column: 2 / 4; grid-row: 1; }
+  body.pwa-app[data-view="all"] #pSafe { grid-column: 1; grid-row: 2; }
+  body.pwa-app[data-view="all"] #pWish { grid-column: 2; grid-row: 2; }
+  body.pwa-app[data-view="all"] #pCheck { grid-column: 3; grid-row: 2; }
+  body.pwa-app[data-view="all"] #o7wrap { position: static !important; grid-column: 1 / 4; grid-row: 3; display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; width: auto !important; height: auto !important; left: auto !important; top: auto !important; }
+  body.pwa-app[data-view="all"] #o7wrap #o7status { display: flex !important; flex-direction: column; }
+  body.pwa-app[data-view="all"] #o7up { height: auto !important; }
+  body.pwa-app[data-view="all"] .main > .col > .panel, body.pwa-app[data-view="all"] #sideFull > .panel { width: auto !important; min-width: 0 !important; }
+}
+
+/* --- ovfix-ipad.css --- */
+
+@media (orientation: landscape) and (min-height: 561px) {
+  body.pwa-app[data-view="all"] .main { row-gap: 10px !important; }
+  body.pwa-app[data-view="all"] #o7wrap { position: static !important; display: grid !important; grid-template-columns: 230px minmax(0, 1fr); gap: 10px; width: auto !important; height: auto !important; left: auto !important; top: auto !important; order: 5; grid-column: 1 / -1 !important; }
+  body.pwa-app[data-view="all"] #o7wrap #o7status { display: flex !important; flex-direction: column; }
+  body.pwa-app[data-view="all"] #o7up { height: auto !important; }
+  body.pwa-app[data-view="all"] #o7up .o7grid { grid-template-rows: none !important; }
+}
+
+/* --- stashfix.css --- */
+/* v1.1.0 mock: keep the app header pinned while scrolling, so the Stash search + chips stay pinned directly under it */
+body.pwa-app #app { bottom: auto !important; min-height: 100dvh !important; }
+/* the pinned header sits below the status bar / Dynamic Island (top: safe-area inset); paint the strip above it
+   so scrolled cards don't show there. (Can't hang it off .hdr: .hdr has overflow:hidden.) */
+body.pwa-app::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: calc(var(--sat) + 1px); background: #0c0f13; z-index: 39; pointer-events: none; }
+
+/* --- lootfix.css --- */
+/* v1.1.0 mock: Loot List tiles - title / quest subtitle / location pill / count never overlap */
+body.pwa-app[data-view="wishlist"] #wishList.ql,
+body.pwa-app[data-view="wishlist"] #checkList.tracked { grid-auto-rows: auto !important; align-items: stretch !important; }
+body.pwa-app[data-view="wishlist"] .tile.slot {
+  height: auto !important; min-height: 72px !important;
+  display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important;
+  padding: 7px 8px 25px 10px !important;
+}
+/* quest loot: .nm wraps title (.in) + quest subtitle (.qn) */
+body.pwa-app[data-view="wishlist"] .wrow.qloot.tile .nm {
+  display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important;
+  flex: 0 0 auto; width: 100% !important; max-width: 100% !important; padding-right: 0 !important;
+}
+body.pwa-app[data-view="wishlist"] .wrow.qloot.tile .nm .in {
+  display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important;
+  overflow: hidden !important; white-space: normal !important; max-width: calc(100% - 50px) !important;
+}
+body.pwa-app[data-view="wishlist"] .wrow.qloot.tile .qn {
+  display: block !important; width: auto !important; max-width: calc(100% - 4px) !important; margin-top: 2px !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+/* tracked resources: .nm is the title, .qn is a sibling */
+body.pwa-app[data-view="wishlist"] .trow.tile .nm {
+  display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important;
+  overflow: hidden !important; flex: 0 0 auto; max-width: calc(100% - 50px) !important;
+}
+body.pwa-app[data-view="wishlist"] .trow.tile .qn {
+  display: block !important; flex: 0 0 auto; margin-top: 2px !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+body.pwa-app[data-view="wishlist"] .wrow.qloot .wtfhint,
+body.pwa-app[data-view="wishlist"] .wtfhint.tr,
+body.pwa-app[data-view="wishlist"] .wtfhint.wl {
+  position: absolute !important; left: 8px !important; bottom: 5px !important; margin-top: 0 !important;
+  max-width: calc(100% - 66px) !important;
+}
+body.pwa-app[data-view="wishlist"] .tile.slot .tico { top: 5px !important; transform: none !important; width: 56px !important; height: 56px !important; max-height: 56px !important; }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app[data-view="wishlist"] .tile.slot { min-height: 62px !important; padding-bottom: 22px !important; }
+}
+
+/* --- xfix.css --- */
+/* v1.1.0 mock: close X sits in its own row at the top-right of the sheet header; the title gets the full width below it */
+body.pwa-app .dhost .dhead,
+body.pwa-app .dhost .rihead { position: relative !important; padding-top: 52px !important; align-items: center !important; }
+body.pwa-app .dhost .dhead .dclose,
+body.pwa-app .dhost .rihead .dclose { position: absolute !important; top: 8px !important; right: 12px !important; width: 40px !important; min-width: 40px !important; height: 40px !important; margin: 0 !important; z-index: 3; }
+body.pwa-app .dhost .dhead .dtitle,
+body.pwa-app .dhost .rihead .rititle { flex: 1 1 0 !important; min-width: 0 !important; }
+body.pwa-app .dhost .dhead h1,
+body.pwa-app .dhost .rihead h1 { overflow-wrap: break-word !important; max-width: 100% !important; }
+body.pwa-app .dhost .rihead .dkicker { white-space: normal !important; }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app .dhost .dhead,
+  body.pwa-app .dhost .rihead { padding-top: 12px !important; padding-right: 62px !important; }
+  body.pwa-app .dhost .dhead .dclose,
+  body.pwa-app .dhost .rihead .dclose { top: 10px !important; }
+}
+/* quest detail sheet: X sits in the top bar above the title, so it never covers the title (no change) */
+/* tracked edit header: X already sits in the row; let long names wrap instead of being cut */
+.sheet .sh b { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: break-word !important; min-width: 0; }
+
+/* --- xfix-quest.css --- */
+/* v1.1.0 mock: quest detail sheet (portrait phones) - the header reserves 56px on the right for the X, which squeezes the title column so long one-word titles (GROUNDBREAKING) spill into the XP.
+   Give the title its own full-width line under the thumbnail / chips / XP row. Landscape already has room, so it is unchanged. */
+@media (orientation: portrait) {
+  #qSheet .qv2dh { display: grid !important; grid-template-columns: 84px minmax(0, 1fr) auto !important; grid-template-areas: "thumb kicker xp" "thumb chips xp" "title title title" !important; column-gap: 12px !important; row-gap: 4px !important; align-items: center !important; padding: 6px 18px 12px 18px !important; }
+  #qSheet .qv2dh .qv2thumb { grid-area: thumb; }
+  #qSheet .qv2dh .qv2dt { display: contents !important; }
+  #qSheet .qv2dh .qv2dk { grid-area: kicker; align-self: end; }
+  #qSheet .qv2dh .qv2dm { grid-area: chips; align-self: start; }
+  #qSheet .qv2dh .qv2dt h3 { grid-area: title; margin: 4px 0 0 !important; overflow-wrap: break-word; }
+  #qSheet .qv2dh .qv2xpbig { grid-area: xp; margin-left: 0 !important; margin-right: 40px; }
+}
+
