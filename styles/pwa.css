@@ -2572,3 +2572,22 @@ body.pwa-app .o3t .wtfhint { white-space: normal; overflow: visible; text-overfl
 @media (max-width: 400px) { body.pwa-app .wrow.qloot .wtfhint, body.pwa-app .wtfhint.tr, body.pwa-app .wtfhint.wl { font-size: 9.5px; letter-spacing: 0; } }
 /* iPad Overview shows the Loot List panels as short list rows; keep hints to the Loot List tab there */
 body.pwa-app[data-view="all"] #wishList .wtfhint, body.pwa-app[data-view="all"] #checkList .wtfhint { display: none !important; }
+
+/* ==================== v1.0.9: cleanup (approved mockups in mockups/cleanup/) ==================== */
+/* c2: Tracked Resource edit sheet fits its content as a bottom sheet, padded above the home indicator */
+body.pwa-app .overlay:has(> .sheet [data-tksave]) { align-items: flex-end !important; justify-content: center !important; }
+body.pwa-app .overlay:has(> .sheet [data-tksave]) > .sheet { height: auto !important; max-height: 90dvh !important; width: min(100%, 520px) !important; border-radius: 18px 18px 0 0 !important; }
+body.pwa-app .overlay:has(> .sheet [data-tksave]) .sb { flex: 0 0 auto !important; height: auto !important; padding-bottom: calc(18px + var(--sab, 0px)) !important; }
+/* c3: Raid Intel footer clears the home indicator; "Tap a quest..." only when quests are listed */
+body.pwa-app .ribottom { padding-bottom: calc(14px + var(--sab, env(safe-area-inset-bottom, 0px))) !important; }
+body.pwa-app .ricard:not(:has([data-riquest])) .ribottom .amber { display: none !important; }
+/* c4: Quest Detail sheet centered, max 720px wide, in landscape */
+@media (orientation: landscape) {
+  #qSheet .qsheet { left: 50% !important; right: auto !important; width: min(720px, calc(100% - var(--sal, 0px) - var(--sar, 0px) - 24px)) !important; transform: translateX(-50%) !important; border-radius: 18px 18px 0 0; }
+}
+/* c7: landscape Workshop - maxed (slim) station cards stay in the normal 2-column grid */
+@media (orientation: landscape) and (max-height: 560px) {
+  #pWork .o3card.slim { grid-column: auto !important; align-self: stretch !important; }
+}
+/* c8: Settings code text matches the paragraph line spacing */
+.set-note code, .set-hint code, .set-warn code, .ob-text code { font-size: 0.92em !important; line-height: inherit !important; }
