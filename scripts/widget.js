@@ -345,6 +345,7 @@
     if (a[5] > 0 && mode !== "sm") h += '<div class="sub">Augmented slots: ' + a[5] + " (augment-locked)</div>";
     $("equipBody").innerHTML = h;
     decorateOverview();
+    renderUpNext();
   }
 
   function renderBag() {
@@ -451,6 +452,68 @@
       '<button class="tile" data-jump="wish"><div class="k">' + (ql ? "Quest Loot" : "Loot List") + '</div><div class="v">' + (ql ? (qlLeft ? qlLeft + " left" : (ql.length ? "All ready" : "0")) : wd + " / " + p.wishlist.length) + "</div></button>" +
       '<button class="tile" data-jump="check"><div class="k">Tracked</div><div class="v">' + (function(){ var rr = trackedRows().rows; var nd = rr.filter(function (r) { return r.missing; }).length; return nd ? nd + " needed" : rr.length + " tracked"; })() + "</div></button></div>";
   }
+
+  // v1.0.7: Overview "Up next" panel (next map event, weekly trials reset, quest items needed)
+  function dur(ms) { ms = Math.max(0, ms); var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    if (d) return d + "d " + h + "h"; return (h ? h + "h " : "") + m + "m"; }
+  function upNextTick() {
+    var M = window.__arcMapTab; if (!M || !M.upNext) return;
+    var u; try { u = M.upNext(); } catch (e) { return; }
+    document.querySelectorAll(".o7up .o7evcd").forEach(function (el) { el.textContent = "Starts in " + M.fmtCd(u.left); });
+    document.querySelectorAll(".o7up .o7evcdl").forEach(function (el) { el.textContent = " · starts in " + dur(u.left); });
+  }
+  function renderUpNext() {
+    if (!document.body.classList.contains("pwa-app")) return;
+    var view = document.body.getAttribute("data-view");
+    var cs = $("compactSide"); if (!cs) return;
+    var wrap = $("o7wrap");
+    if (view !== "all" && view !== "loadout") { if (wrap) wrap.hidden = true; return; }
+    if (!wrap) {
+      wrap = document.createElement("div"); wrap.id = "o7wrap";
+      wrap.innerHTML = '<div id="o7status" class="panel"><h2>Raid Status</h2><div class="pbody" id="o7statusBody"></div></div><div class="o7up panel" id="o7up"></div>';
+      if (window.innerWidth >= 768 && window.innerHeight > window.innerWidth) $("sideFull").insertAdjacentElement("beforebegin", wrap); else $("pSafe").insertAdjacentElement("afterend", wrap);
+    }
+    wrap.hidden = false;
+    var up = $("o7up");
+    var M = window.__arcMapTab, u = null;
+    try { u = M && M.upNext ? M.upNext() : null; } catch (e) {}
+    var ql = questLootActive() ? questLootRows() : null;
+    var need = ql ? ql.filter(function (r) { return !r.ready; }) : P().wishlist.filter(function (w) { return w.h < w.t; }).map(function (w) { return { itemId: w.id, name: itemName(w.id), have: w.h, need: w.t }; });
+    var h = '<h2>Up next</h2><div class="o7grid">';
+    if (u && u.ev) {
+      h += '<button type="button" class="o7c ev" data-o7="intel">' + (u.ev.tile ? '<img class="bg" alt="" src="resources/maptiles/' + u.ev.tile + '">' : "") +
+        '<div class="o7k">Next map event · ' + esc(u.hour) + '</div><div class="o7t">' + (u.ev.icon ? '<img class="ic" alt="" src="resources/mapevents/' + esc(u.ev.icon) + '">' : "") +
+        '<div><div class="o7n">' + esc(u.ev.name) + '</div><div class="o7s">' + esc(u.ev.map) + (u.more ? " · +" + u.more + " more" : "") + '<span class="o7evcdl"></span></div></div></div>' +
+        '<div class="o7cd o7evcd"></div><span class="o7go">Raid Intel ›</span></button>';
+    } else {
+      h += '<button type="button" class="o7c ev" data-o7="map"><div class="o7k">Next map event</div><div class="o7t"><div><div class="o7n">No events</div><div class="o7s">Next hour</div></div></div><span class="o7go">Open map ›</span></button>';
+    }
+    if (u) {
+      var rd = new Date(u.trials.reset);
+      var rtxt = rd.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + " · " + rd.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      h += '<button type="button" class="o7c" data-o7="map"><div class="o7k">Weekly Trials ' + (u.trials.k === "starts in" ? "start" : "reset") + '</div><div class="o7big">' + esc(u.trials.v) + '</div><div class="o7s">' + esc(rtxt) + '</div><div class="o7s">Resets Tuesdays 10:00 UTC</div><span class="o7go" style="border-color:rgba(242,193,78,.6)">View trials ›</span></button>';
+    }
+    h += '<button type="button" class="o7c ql" data-o7="loot"><div class="o7k" data-n="' + need.length + '">' + (ql ? "Quest items needed" : "Loot list items needed") + '</div><div class="o7big">' + need.length + "<small>item" + (need.length === 1 ? "" : "s") + "</small></div><div class=\"o7list\">" +
+      need.slice(0, 3).map(function (r) { return '<div class="o7li">' + iconImg(r.itemId, r.name, "") + '<span>' + esc(r.name) + '</span><b>' + r.have + "/" + r.need + "</b></div>"; }).join("") +
+      (need.length > 3 ? '<div class="o7li"><span>+' + (need.length - 3) + " more</span></div>" : "") + (need.length ? "" : '<div class="o7s">All collected</div>') + "</div></button>";
+    h += "</div>";
+    if (up.getAttribute("data-h") !== h) { up.innerHTML = h; up.setAttribute("data-h", h); }
+    var sb = $("o7statusBody"), cb = $("compactBody");
+    if (sb && cb && sb.innerHTML !== cb.innerHTML) sb.innerHTML = cb.innerHTML;
+    var land = window.innerWidth > window.innerHeight;
+    if (land) {
+      var host = cs.parentElement.parentElement;
+      if (wrap.parentElement !== host) host.appendChild(wrap);
+      host.style.position = "relative";
+      var hr = host.getBoundingClientRect(), bag = $("pBag").getBoundingClientRect(), cr = cs.getBoundingClientRect();
+      if (cr.width > 0 && bag.width > 0) {
+        Object.assign(wrap.style, { left: (bag.left - hr.left) + "px", top: (cr.top - hr.top) + "px", width: bag.width + "px", height: cr.height + "px" });
+        wrap.style.display = "block";
+      } else wrap.style.display = "none";
+    } else { wrap.style.cssText = ""; if (wrap.parentElement !== $("pSafe").parentElement && wrap.parentElement !== $("sideFull").parentElement) { if (window.innerWidth >= 768) $("sideFull").insertAdjacentElement("beforebegin", wrap); else $("pSafe").insertAdjacentElement("afterend", wrap); } }
+    upNextTick();
+  }
+  setInterval(upNextTick, 1000);
 
   function render() {
     var mode = layout();
@@ -1716,9 +1779,19 @@
   document.addEventListener("click", function (ev) {
     if (detailOverlay) return;
     if (overlay && overlayOnScreen()) return;
+    var qc = ev.target.closest && ev.target.closest("[data-qclose],[data-qchip],[data-qlore]");
+    if (qc) {
+      if (qc.hasAttribute("data-qclose")) { questSheetOpen = false; }
+      else if (qc.hasAttribute("data-qlore")) { var lc = qc.getAttribute("data-qlore"); questLoreOpen[lc] = !questLoreOpen[lc]; }
+      else { var ch = qc.getAttribute("data-qchip"); questChip = (questChip === ch) ? "all" : ch; questSel = null; window.scrollTo(0, 0); }
+      return render();
+    }
+    if (questSheetOpen && ev.target.closest && ev.target.closest("[data-detail]")) {
+      // item tapped inside the quest sheet: open item detail on top
+    }
     var qb = ev.target.closest && ev.target.closest("[data-quest],[data-questtab],[data-questsearch],[data-questclear]");
     if (qb) {
-      if (qb.hasAttribute("data-quest")) questSel = qb.getAttribute("data-quest");
+      if (qb.hasAttribute("data-quest")) { questSel = qb.getAttribute("data-quest"); if (questSheetMode()) { questSheetOpen = true; questSheetCid = questSel; } }
       else if (qb.hasAttribute("data-questtab")) { questTab = qb.getAttribute("data-questtab"); questSel = null; }
       else if (qb.hasAttribute("data-questclear")) questQuery = "";
       else if (qb.hasAttribute("data-questsearch")) return openKeyboard({ questSearch: true });
@@ -1750,6 +1823,7 @@
     if (b.hasAttribute("data-addwish")) return openLibrary({ wish: true });
     if (b.hasAttribute("data-track")) return openTrackedEdit(Number(b.getAttribute("data-track")));
     if (b.hasAttribute("data-trackadd")) return openTrackedPicker();
+    if (b.hasAttribute("data-o7")) { var o7 = b.getAttribute("data-o7"); var M7 = window.__arcMapTab; window.ARCWidget.setTab(o7 === "loot" ? "wishlist" : "map"); if (o7 === "intel" && M7 && M7.upNext) { try { var uu = M7.upNext(); if (uu.ev) M7.openIntel("up:0"); } catch (e7) {} } return; }
     if (b.hasAttribute("data-jump")) return openJump(b.getAttribute("data-jump"));
     if (b.hasAttribute("data-reset")) return openTrackedList();
   });
@@ -1883,6 +1957,7 @@
     var tileH = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u")) || 10.5) * (89 / 10.5);
     var rowsFit = Math.max(1, Math.floor((rect.height + gap + 1) / (tileH + gap)));
     var rows = Math.max(rowsFit, Math.ceil(n / cols));
+    if (document.body.classList.contains("pwa-app")) return; // v1.0.7: no empty placeholder slots in the PWA
     for (var k = n; k < rows * cols; k++) { var d = document.createElement("div"); d.className = "slot empty tilefill"; g.appendChild(d); }
   }
   function decorateLootTiles() {
@@ -1919,6 +1994,22 @@
       });
     }
     fillTiles("wishList"); fillTiles("checkList");
+    lootSummary();
+  }
+
+  // v1.0.7: summary line under the Quest Loot grid on the Loot List tab
+  function lootSummary() {
+    var wl = $("wishList"); if (!wl || !wl.parentElement) return;
+    var body2 = wl.parentElement;
+    var s = body2.querySelector(".qlsum");
+    var isQL = wl.classList.contains("ql") && document.body.classList.contains("pwa-app");
+    var rows = isQL ? wl.querySelectorAll(".wrow.qloot") : [];
+    if (!isQL || !rows.length) { if (s) s.remove(); return; }
+    var n = rows.length, ready = 0;
+    rows.forEach(function (el) { if (el.classList.contains("ready")) ready++; });
+    if (!s) { s = document.createElement("div"); s.className = "qlsum"; body2.appendChild(s); }
+    var html = "<b>" + n + (n === 1 ? " item" : " items") + " needed</b><span>" + ready + " ready · " + (n - ready) + " left</span>";
+    if (s.innerHTML !== html) s.innerHTML = html;
   }
 
   // ---------- Stash tab ----------
@@ -2154,6 +2245,7 @@
   });
   // ---------- Quest tab (ARC Tracker quests page style) ----------
   var questTab = "active", questSel = null, questQuery = "";
+  var questChip = "all", questSheetOpen = false, questSheetCid = null, questLoreOpen = {};
   function questCatalogIdOf(q) { var idx = catalogIndex(); return idx.byId[qkey(q.id)] || idx.byName[qkey(q.name)] || null; }
   function questStatuses() {
     // returns { list: [{cid, status}], byCid: {} } status: completed | ready | prog | notstarted | locked
@@ -2201,12 +2293,12 @@
       req.forEach(function (r) { var h = owned.byId[qkey(r[0])]; if (h === undefined) h = owned.byName[qkey(r[2])] || 0; if (h >= r[1]) ok++; });
       right = '<span class="qv2pill ' + x.status + '">' + QSTATUS_LABEL[x.status] + "</span>" + (req.length ? '<span class="qv2reqc' + (ok === req.length ? " ok" : "") + '">' + ok + "/" + req.length + ' items</span>' : "") + (cat.xp ? '<span class="qv2xpr">+' + fmtNum(cat.xp) + " XP</span>" : "");
     }
-    return '<button class="qv2row' + (sel === x.cid ? " sel" : "") + " " + x.status + '" data-quest="' + esc(x.cid) + '">' + qThumb(x.cid) +
+    return '<button class="qv2row' + (sel === x.cid ? " sel" : "") + " " + x.status + '" data-quest="' + esc(x.cid) + '" data-qs="' + x.status + '">' + qThumb(x.cid) +
       '<span class="qv2rt"><b>' + esc(cat.n) + "</b><small>" + meta + "</small></span><span class=\"qv2rr\">" + right + '</span><span class="qv2chev">›</span></button>';
   }
   function questGroupHtml(title, rows, sel) {
     if (!rows.length) return '<div class="qv2group"><div class="qv2gh"><b>' + title + '</b><span>0 quests</span></div><div class="qv2empty">None</div></div>';
-    return '<div class="qv2group"><div class="qv2gh"><b>' + title + '</b><span>' + rows.length + (rows.length === 1 ? " quest" : " quests") + "</span></div>" + rows.map(function (x) { return questRowHtml(x, sel); }).join("") + "</div>";
+    return '<div class="qv2group" data-qg="' + esc(title) + '"><div class="qv2gh"><b>' + title + '</b><span>' + rows.length + (rows.length === 1 ? " quest" : " quests") + "</span></div>" + rows.map(function (x) { return questRowHtml(x, sel); }).join("") + "</div>";
   }
   function questTile(id, qty, state) {
     var nm = itemName(id);
@@ -2226,7 +2318,28 @@
     var chain = ((cat.prev || []).length ? "<span>After <b>" + esc(cat.prev.map(qn).join(" + ")) + "</b></span>" : "") + ((cat.next || []).length ? "<span>Unlocks <b>" + esc(cat.next.map(qn).join(", ")) + "</b></span>" : "");
     var pillCls = x.status === "ready" ? "ready" : x.status === "prog" ? "prog" : x.status === "completed" ? "done" : "locked";
     var maps = cat.map || [];
-    return '<div class="qv2detail">' +
+    var v7 = "";
+    if (document.body.classList.contains("pwa-app")) {
+      var doneN = x.status === "completed" ? steps.length : 0;
+      var objs = steps.map(function (st) { return '<div class="o4obj' + (x.status === "completed" ? " done" : "") + '"><i>' + (x.status === "completed" ? "✓" : "") + "</i><span>" + esc(st) + "</span></div>"; }).join("") || '<div class="qv2empty">No objectives listed.</div>';
+      var hands = req.map(function (r) {
+        var h = have(r[0], r[2]), good = h >= r[1], nm = itemName(r[0]);
+        return '<div class="o4hand' + (good ? " ok" : "") + '" data-detail="' + esc(catalogId(r[0], nm)) + '" role="button">' + iconImg(r[0], nm, "o4hi") + "<span>" + esc(nm) + "</span><b>" + (good ? "✓ " : "") + fmtNum(h) + " / " + r[1] + "</b></div>";
+      }).join("");
+      var rew7 = (cat.rew || []).map(function (r) {
+        var nm = itemName(r[0]);
+        return '<div class="o4rw ' + esc(itemRar(r[0]) || "common") + '" data-detail="' + esc(catalogId(r[0], nm)) + '" role="button"><b>' + esc(nm) + "</b><small>×" + (r[1] || 1) + "</small>" + iconImg(r[0], nm, "o4ri") + "</div>";
+      }).join("") + (cat.xp ? '<div class="o4rw xp"><b>' + fmtNum(cat.xp) + "</b><small>XP · Experience</small></div>" : "");
+      var loreOpen = !!questLoreOpen[x.cid];
+      v7 = '<div class="o4v7" data-cid="' + esc(x.cid) + '">' +
+        '<div class="o4sec"><div class="o4sh">Objectives ' + (steps.length ? "<span>" + doneN + " / " + steps.length + " done" + (cat.stepsAlt ? " · some are alternatives" : "") + "</span>" : "") + "</div>" + objs + hands +
+        (chain ? '<div class="o4chain">' + chain + "</div>" : "") + "</div>" +
+        (givenH ? '<div class="o4sec"><div class="o4sh">Given</div><div class="qv2tiles">' + givenH + "</div></div>" : "") +
+        '<div class="o4sec"><div class="o4sh">Rewards</div><div class="o4rew">' + (rew7 || '<div class="qv2empty">No item rewards.</div>') + "</div></div>" +
+        (cat.desc ? '<div class="o4sec"><div class="o4sh">Lore</div><div class="o4lore' + (loreOpen ? "" : " clamp") + '">“' + esc(cat.desc) + '”</div><button type="button" class="o4more" data-qlore="' + esc(x.cid) + '">' + (loreOpen ? "Show less ▴" : "Read more ▾") + "</button></div>" : "") +
+        "</div>";
+    }
+    return '<div class="qv2detail' + (v7 ? " has7" : "") + '">' +
       '<div class="qv2dh">' + qThumb(x.cid) + '<div class="qv2dt"><div class="qv2dk">Quest details · ARC Tracker</div><h3>' + esc(cat.n) + "</h3>" +
         '<div class="qv2dm">' + (x.trader || cat.trader ? "<span>" + esc(x.trader || cat.trader) + "</span>" : "") + (maps.length ? "<span>" + esc(maps.join(", ")) + "</span>" : "") + '<span class="qv2pill ' + pillCls + '">' + (x.status === "ready" ? "Ready to turn in" : QSTATUS_LABEL[x.status]) + "</span></div></div>" +
         (cat.xp ? '<div class="qv2xpbig"><b>+' + fmtNum(cat.xp) + "</b><small>XP</small></div>" : "") + "</div>" +
@@ -2237,7 +2350,7 @@
         (reqH ? '<div class="qv2sh">Items to hand in <span>' + ok + "/" + req.length + " ready</span></div><div class=\"qv2tiles\">" + reqH + "</div>" : "") +
         (givenH ? '<div class="qv2sh">Given</div><div class="qv2tiles">' + givenH + "</div>" : "") +
         '<div class="qv2sh">Rewards</div><div class="qv2tiles">' + (rewH || '<div class="qv2empty">No item rewards.</div>') + "</div>" +
-      "</div></div></div>";
+      "</div></div>" + v7 + "</div>";
   }
   function questTreeHtml(all, sel) {
     // group quests by prerequisite chain roots
@@ -2298,8 +2411,31 @@
     }
     if (!questSel || !questCatalog[questSel] || !visible.some(function (x) { return x.cid === questSel; })) questSel = visible.length ? visible[0].cid : null;
     if (questTab === "tree") left = questTreeHtml(visible, questSel);
+    var pwa = document.body.classList.contains("pwa-app");
+    var chips = "";
+    if (pwa) {
+      var G = [["ready", "Ready to turn in"], ["prog", "In progress"], ["notstarted", "Not started"], ["locked", "Locked"], ["completed", "Completed"]];
+      var cnt = {}; G.forEach(function (g) { cnt[g[0]] = all.filter(function (x) { return x.status === g[0]; }).length; });
+      if (questChip !== "all" && questChip !== "tree" && !cnt[questChip]) questChip = "all";
+      chips = '<div class="o4chips" role="tablist">' + G.map(function (g) {
+        return '<button type="button" class="o4chip ' + g[0] + (questChip === g[0] ? " on" : "") + '" data-qchip="' + g[0] + '" role="tab" aria-selected="' + (questChip === g[0]) + '"><b>' + cnt[g[0]] + "</b><span>" + g[1] + "</span></button>";
+      }).join("") + '<button type="button" class="o4chip tree' + (questChip === "tree" ? " on" : "") + '" data-qchip="tree" role="tab" aria-selected="' + (questChip === "tree") + '"><b>⌥</b><span>Tree</span></button></div>';
+      var groups = questChip === "all" ? G : G.filter(function (g) { return g[0] === questChip; });
+      if (questChip === "tree") { visible = all.filter(match); left = questTreeHtml(visible, questSel); }
+      else {
+        left = ""; visible = [];
+        groups.forEach(function (g) {
+          var rows = all.filter(function (x) { return x.status === g[0] && match(x); });
+          if (!rows.length && questChip === "all" && (g[0] === "notstarted")) return;
+          if (!rows.length && questChip !== "all") { left += '<div class="qv2group"><div class="qv2gh"><b>' + g[1] + '</b><span>0 quests</span></div><div class="qv2empty">None</div></div>'; return; }
+          left += questGroupHtml(g[1], rows, questSel); visible = visible.concat(rows);
+        });
+      }
+    }
     // re-mark selection after default pick
-    var bar = '<div class="qv2bar"><div class="qv2tabs">' + [["active", "Active"], ["locked", "Locked"], ["completed", "Completed"], ["tree", "Quest tree"]].map(function (t) {
+    var bar = pwa ? '<div class="qv2bar o4bar">' + chips + '<div class="o4srow"><button class="qv2search' + (questQuery ? " on" : "") + '" data-questsearch>⌕ <span>' + (questQuery ? esc(questQuery) : "Search quests or traders") + "</span></button>" +
+      (questQuery ? '<button class="qv2search clr" data-questclear>✕</button>' : "") + '<span class="qv2prog">' + done + " / " + all.length + " completed</span></div></div>"
+      : '<div class="qv2bar"><div class="qv2tabs">' + [["active", "Active"], ["locked", "Locked"], ["completed", "Completed"], ["tree", "Quest tree"]].map(function (t) {
         return '<button class="' + (questTab === t[0] ? "on" : "") + '" data-questtab="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>" +
       '<button class="qv2search' + (questQuery ? " on" : "") + '" data-questsearch>⌕ <span>' + (questQuery ? esc(questQuery) : "Search quests or traders") + "</span></button>" +
       (questQuery ? '<button class="qv2search clr" data-questclear>✕</button>' : "") +
@@ -2313,6 +2449,39 @@
     var selX = all.filter(function (x) { return x.cid === questSel; })[0];
     var right = selX ? questDetailHtml(selX) : '<div class="qv2detail"><div class="wempty">' + (live.questProgress || !syncWanted() ? "No quests in this view." : "Quest progress not synced yet. Tap Sync.") + "</div></div>";
     $("questBody").innerHTML = '<div class="qv2left">' + bar + '<div class="qv2list">' + left + "</div></div>" + right;
+    if (pwa) questStickyTop();
+    questSheetSync(pwa ? all : null);
+  }
+
+  function questStickyTop() {
+    var hdr = document.querySelector(".hdr");
+    var top = hdr ? Math.round(hdr.getBoundingClientRect().bottom) : 60;
+    var pq = $("pQuests"); if (pq) pq.style.setProperty("--qtop", top + "px");
+  }
+
+  // v1.0.7: quest detail as a bottom sheet on phones / portrait tablets (where the detail is stacked under the list)
+  function questSheetMode() {
+    if (!document.body.classList.contains("pwa-app")) return false;
+    var w = window.innerWidth, h = window.innerHeight;
+    return !(w >= 1024 && w > h);
+  }
+  function questSheetSync(all) {
+    var host = document.getElementById("qSheet");
+    var show = questSheetOpen && questSheetMode() && document.body.getAttribute("data-view") === "quests" && all;
+    if (!show) { if (host) host.remove(); document.body.classList.remove("qsheet-open"); return; }
+    var x = all.filter(function (q) { return q.cid === questSheetCid; })[0];
+    if (!x) { questSheetOpen = false; if (host) host.remove(); document.body.classList.remove("qsheet-open"); return; }
+    var html = '<div class="qsback" data-qclose></div><div class="qsheet" role="dialog" aria-modal="true"><div class="qsgrab" aria-hidden="true"><i></i></div><button type="button" class="qsx" data-qclose aria-label="Close">✕</button><div class="qsbody">' + questDetailHtml(x) + "</div></div>";
+    if (!host) { host = document.createElement("div"); host.id = "qSheet"; document.body.appendChild(host); }
+    if (host.getAttribute("data-html") !== html) {
+      var sb = host.querySelector(".qsbody"), st = sb ? sb.scrollTop : 0;
+      host.innerHTML = html; host.setAttribute("data-html", html);
+      sb = host.querySelector(".qsbody"); if (sb) sb.scrollTop = st;
+      // hide Read more when the lore fits in two lines
+      var lore = host.querySelector(".o4lore.clamp");
+      if (lore && lore.scrollHeight <= lore.clientHeight + 2) { var mb = host.querySelector(".o4more"); if (mb) mb.style.display = "none"; lore.classList.remove("clamp"); }
+    }
+    document.body.classList.add("qsheet-open");
   }
 
   // ---------- Item detail popup ----------

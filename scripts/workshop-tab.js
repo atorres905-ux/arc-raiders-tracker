@@ -47,6 +47,9 @@
     return sec;
   }
 
+  function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  // v1.0.7: unified station cards (opt3)
   function card(id, lv, owned, known) {
     var m = cat()[id];
     var name = m ? m.name : id.replace(/_/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
@@ -54,46 +57,51 @@
     var cur = lv && lv[id] !== undefined && isFinite(lv[id]) ? lv[id] : null;
     var img = stationImg(id, cur);
     var imgH = img ? '<img alt="" src="' + img + '">' : '<span class="stashic">▦</span>';
-    var lvlBadge, ready, mats, cls = "";
+    var head = function (badge, extra) {
+      return '<div class="o3h"><div class="o3si">' + imgH + '</div><div class="o3name">' + esc(name) + "</div>" + (extra || "") + badge + "</div>";
+    };
+    var lvlLine = function (a, b) { return '<div class="o3lvl">LVL <b>' + a + "</b> <em>→</em> <b>" + b + "</b></div>"; };
+    var wrap = function (cls, inner) { return '<div class="o3card' + cls + '" data-station="' + esc(id) + '">' + inner + "</div>"; };
     if (cur === null) {
-      lvlBadge = '<span class="lv">' + (known ? "LVL —" : "LVL ?") + (max ? " <em>·</em> MAX " + max : "") + "</span>";
-      ready = '<span class="rb neut">' + (known ? "NOT BUILT?" : "NOT SYNCED") + "</span>";
-      mats = '<div class="nomats">' + (known ? "No level reported for this station yet." : "Station levels sync from ARC Tracker. Tap the Sync pill.") + "</div>";
-    } else if (max && cur >= max) {
-      lvlBadge = '<span class="lv max">MAX · LVL ' + cur + "</span>";
-      ready = '<span class="rb maxb">FULLY UPGRADED</span>';
-      mats = '<div class="nomats max">All upgrades complete.</div>';
-      cls = " ismax";
-    } else {
-      var next = null;
-      (m ? m.levels : []).forEach(function (l) { if (l.level === cur + 1) next = l; });
-      lvlBadge = '<span class="lv">LVL ' + cur + ' <em>→</em> ' + (cur + 1) + "</span>";
-      var reqs = next ? next.req : [];
-      if (!reqs.length) {
-        var other = next && next.other ? next.other.join(", ") : "";
-        ready = '<span class="rb neut">' + (other ? esc(other.toUpperCase()) : "NO MATERIALS") + "</span>";
-        mats = '<div class="nomats">' + (other ? "Upgrade cost: " + esc(other) + "." : "ARC Tracker lists no item requirements for this upgrade.") + "</div>";
-      } else {
-        var met = 0;
-        var tiles = reqs.map(function (r) {
-          var iid = r[0], need = r[1];
-          var have = 0;
-          if (owned) { var k = W().qkey(iid); have = owned.byId[k]; if (have === undefined) have = owned.byName[W().qkey(W().itemName(iid))] || 0; }
-          var ok = have >= need;
-          if (ok) met++;
-          var nm = W() ? W().itemName(iid) : iid;
-          var url = W() ? W().iconUrl(iid) : "";
-          return '<div class="mat' + (ok ? " ok" : "") + '" data-witem="' + esc(iid) + '" data-whave="' + have + '" role="button" title="' + esc(nm) + '"><div class="mi">' +
-            (url ? '<img alt="" src="' + esc(url) + '" onerror="this.style.visibility=\'hidden\';">' : "") + '</div><div class="mn">' + esc(nm) + '</div>' +
-            '<div class="mc ' + (ok ? "g" : "a") + '">' + have + ' <small>/ ' + need + "</small></div></div>";
-        }).join("");
-        if (met === reqs.length) { ready = '<span class="rb ready">READY TO UPGRADE</span>'; cls = " isready"; }
-        else ready = '<span class="rb part">' + met + " / " + reqs.length + " ITEMS</span>";
-        mats = '<div class="mats" data-m="' + reqs.length + '">' + tiles + "</div>";
-      }
+      return wrap("", head('<span class="o3b none">' + (known ? "NOT BUILT?" : "NOT SYNCED") + "</span>") +
+        '<div class="o3lvl">' + (known ? "LVL —" : "LVL ?") + (max ? " · MAX " + max : "") + "</div>" +
+        '<div class="o3nomats">' + (known ? "No level reported for this station yet." : "Station levels sync from ARC Tracker. Tap the Sync pill.") + "</div>");
     }
-    return '<div class="scard' + cls + '" data-station="' + esc(id) + '"><div class="sh"><div class="simg">' + imgH + '</div>' +
-      '<div class="stt"><div class="sn">' + esc(name) + "</div>" + lvlBadge + "</div>" + ready + "</div>" + mats + "</div>";
+    if (max && cur >= max) {
+      return wrap(" slim", head('<span class="o3b maxed">MAXED</span>', '<span class="o3lv">MAX · LVL ' + cur + "</span>"));
+    }
+    var next = null;
+    (m ? m.levels : []).forEach(function (l) { if (l.level === cur + 1) next = l; });
+    var reqs = next ? next.req : [];
+    if (!reqs.length) {
+      var other = next && next.other && next.other.length ? next.other.join(", ") : "";
+      var cm = other.match(/^(\d[\d,]*)\s*coins?$/i);
+      if (cm) {
+        var amt = fmtNum(Number(cm[1].replace(/,/g, "")));
+        return wrap(" coinb", head('<span class="o3b coinb">COIN UPGRADE</span>') + lvlLine(cur, cur + 1) +
+          '<div class="o3row one"><div class="o3t coin"><div class="o3i"><span>◉</span></div><div class="o3n">Upgrade cost</div><div class="o3c"><b>' + amt + "</b> coins</div></div></div>");
+      }
+      return wrap("", head('<span class="o3b none">' + (other ? esc(other.toUpperCase()) : "NO MATERIALS") + "</span>") + lvlLine(cur, cur + 1) +
+        '<div class="o3nomats">' + (other ? "Upgrade cost: " + esc(other) : "No item requirements") + "</div>");
+    }
+    var met = 0;
+    var tiles = reqs.map(function (r) {
+      var iid = r[0], need = Number(r[1]) || 1;
+      var have = 0;
+      if (owned) { var k = W().qkey(iid); have = owned.byId[k]; if (have === undefined) have = owned.byName[W().qkey(W().itemName(iid))] || 0; }
+      var ok = have >= need;
+      if (ok) met++;
+      var pct = Math.min(100, Math.round(have / need * 100));
+      var nm = W() ? W().itemName(iid) : iid;
+      var url = W() ? W().iconUrl(iid) : "";
+      return '<div class="o3t' + (ok ? " ok" : "") + '" data-witem="' + esc(iid) + '" data-whave="' + have + '" role="button" title="' + esc(nm) + '">' +
+        '<div class="o3i">' + (url ? '<img alt="" src="' + esc(url) + '" onerror="this.style.visibility=\'hidden\';">' : "") + "</div>" +
+        '<div class="o3n">' + esc(nm) + '</div><div class="o3c"><b>' + fmtNum(have) + "</b> / " + fmtNum(need) + "</div>" +
+        '<div class="o3p"><i style="width:' + pct + '%"></i></div></div>';
+    }).join("");
+    var ready = met === reqs.length;
+    return wrap(ready ? " isready" : "", head(ready ? '<span class="o3b ready">READY TO UPGRADE</span>' : '<span class="o3b prog">IN PROGRESS</span>') +
+      lvlLine(cur, cur + 1) + '<div class="o3row" data-m="' + reqs.length + '">' + tiles + "</div>");
   }
 
   function render() {
@@ -125,14 +133,14 @@
   }
   function fitNames() {
     if (!sec) return;
-    var els = sec.querySelectorAll(".sn, .rb");
+    var els = sec.querySelectorAll(".o3name, .o3b");
     for (var i = 0; i < els.length; i++) {
       var n = els[i]; n.style.fontSize = "";
       var base = parseFloat(getComputedStyle(n).fontSize) || 16, fs = base, g = 0;
-      var card = n.closest(".scard");
+      var card = n.closest(".o3card");
       function over() {
         if (n.scrollWidth > n.clientWidth + 1) return true;
-        if (n.classList.contains("sn")) { var rb = card.querySelector(".rb"); return rb && n.getBoundingClientRect().right > rb.getBoundingClientRect().left - 6; }
+        if (n.classList.contains("o3name")) { var rb = card.querySelector(".o3b"); return rb && n.getBoundingClientRect().right > rb.getBoundingClientRect().left - 6; }
         return false;
       }
       while (over() && fs > base * 0.6 && g++ < 16) { fs -= 0.5; n.style.fontSize = fs.toFixed(1) + "px"; }

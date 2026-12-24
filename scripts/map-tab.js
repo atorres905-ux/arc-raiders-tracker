@@ -99,7 +99,7 @@
       (tile ? '<img class="bg" alt="" src="' + tile + '">' : '<div class="bg"></div>') + '<div class="shade"></div>' +
       '<div class="ico at">' + (e.icon ? '<img alt="" src="resources/mapevents/' + esc(e.icon) + '">' : "") + "</div>" +
       '<div class="tx"><div class="nm">' + esc(e.name) + '</div><div class="mp">' + esc(short) + '</div>' +
-      '<div class="cd ' + (kind === "act" ? "green" : "blue") + '"></div><div class="ricue">TAP FOR RAID INTEL</div></div>' +
+      '<div class="cd ' + (kind === "act" ? "green" : "blue") + '"></div><div class="ricue">Raid Intel ›</div></div>' +
       (kind === "act" ? '<div class="bar"><i></i></div>' : "") + "</div>";
   }
 
@@ -444,4 +444,26 @@
     openIntel: openIntel,
     closeIntel: function () { closeIntel(); }
   };
+  // v1.0.7: overview "Up next" data (real rotation + weekly trials)
+  (function () {
+    var W = window.__arcMapTab;
+    W.upNext = function () {
+      var now = Date.now(), d = dataFor(region);
+      var hourStart = Math.floor(now / 3600e3) * 3600e3, next = hourStart + 3600e3;
+      var ev = eventsAt(d, new Date(next).getUTCHours());
+      var e = ev[0] || null;
+      var tr = trials(now), dt = new Date(now);
+      // next trials reset moment
+      var day = dt.getUTCDay(), diff = (day - 2 + 7) % 7;
+      var tue0 = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate() - diff);
+      var reset = tue0 + 10 * 3600e3; while (reset <= now) reset += 7 * 86400e3;
+      return {
+        hour: fmtHour(next), left: next - now,
+        ev: e ? { name: e.name, mapId: e.mapId, map: SHORT[e.mapId] || e.mapId, icon: e.icon, tile: TILES[e.mapId] || "", idx: 0 } : null,
+        more: Math.max(0, ev.length - 1),
+        trials: { k: tr.k, v: tr.v, reset: reset }
+      };
+    };
+    W.fmtCd = fmtCd;
+  })();
 })();
