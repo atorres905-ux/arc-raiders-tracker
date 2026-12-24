@@ -1,5 +1,5 @@
 /* ARC Raiders Tracker PWA Service Worker */
-const CACHE_NAME = "arc-raiders-pwa-v1.1.0";
+const CACHE_NAME = "arc-raiders-pwa-v1.1.1";
 const CORE_ASSETS = [
   "./",
   "./index.html",

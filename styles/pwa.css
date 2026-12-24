@@ -2704,3 +2704,163 @@ body.pwa-app .dhost .rihead .dkicker { white-space: normal !important; }
   #qSheet .qv2dh .qv2xpbig { grid-area: xp; margin-left: 0 !important; margin-right: 40px; }
 }
 
+
+/* ==================== v1.1.1 (approved mockups in mockups/v111/final-c/, layout option C) ==================== */
+/* --- layout-C.css: landscape phone Overview, option C (top row Equipped Loadout | Backpack; below, left column
+   Safe Pocket, Raid Status, Tracked Resources; right column Quest Loot, Up Next). The .ovcol wrappers are
+   created and removed by scripts/pwa-bridge.js (overviewColumnsC). --- */
+/* v1.1.1 mock - Option C: two columns, Backpack kept wide on top, landscape phones.
+   Top row: Equipped Loadout (+Quick Use) | Backpack (spans 2 columns, 5 tiles per row as today).
+   Below:   left column  = Safe Pocket, Raid Status, Tracked Resources
+            right column = Quest Loot, Up Next
+   Both lower columns are independent stacks, so nothing waits for a taller neighbour.
+   Needs the small DOM regroup in layout-C.regroup.js. */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pwa-app[data-view="all"] .main {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) !important;
+    gap: 10px !important; align-items: start !important;
+  }
+  body.pwa-app[data-view="all"] .main > .col, body.pwa-app[data-view="all"] #sideFull { display: contents !important; }
+  body.pwa-app[data-view="all"] #compactSide { display: none !important; }
+  body.pwa-app[data-view="all"] #pEquip { grid-column: 1; grid-row: 1; }
+  body.pwa-app[data-view="all"] #pBag { grid-column: 2; grid-row: 1; }
+  body.pwa-app[data-view="all"] .main > .ovcol { display: flex !important; flex-direction: column; gap: 10px; min-width: 0; grid-row: 2; }
+  body.pwa-app[data-view="all"] .main > .ovcol-left { grid-column: 1; }
+  body.pwa-app[data-view="all"] .main > .ovcol-right { grid-column: 2; }
+  body.pwa-app[data-view="all"] .ovcol #pWish, body.pwa-app[data-view="all"] .ovcol #pCheck { grid-column: auto !important; grid-row: auto !important; }
+  body.pwa-app[data-view="all"] .ovcol .panel { width: auto !important; min-width: 0 !important; height: auto !important; flex: 0 0 auto !important; }
+  body.pwa-app[data-view="all"] #o7wrap { display: contents !important; }
+  body.pwa-app[data-view="all"] #o7status { display: flex !important; flex-direction: column; }
+}
+
+/* --- minor.css --- */
+/* v1.1.1 mock: minor landscape Overview fixes (shared by all layout options) */
+@media (orientation: landscape) and (max-height: 560px) {
+  /* Equipped Loadout: "PRIMARY WEAPON" / "SECONDARY WEAPON" were cut to "PRIMARY W" / "SECONDAR".
+     Let the small label wrap onto two lines (PRIMARY / WEAPON) instead of clipping. */
+  body.pwa-app[data-view="all"] #pEquip .equip .slot > .k {
+    white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+    line-height: 1.15 !important; letter-spacing: 0.12em !important;
+  }
+  /* Backpack: item names may use up to 3 lines so "Launcher Ammo" is not cut to "Launcher Ammo_" */
+  body.pwa-app[data-view="all"] #bagGrid .slot.ovicon > .n {
+    display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 3 !important;
+    overflow: hidden !important; white-space: normal !important; max-height: none !important;
+  }
+  /* Quest Loot subtext: keep the quest name aligned with the item title (small left inset) */
+  body.pwa-app[data-view="all"] #pWish .qn { padding-left: 2px !important; }
+}
+
+/* --- countfix2.css: Quick Use count --- */
+/* v1.1.1 mock: Overview Quick Use count -> same style as the Backpack count.
+   Now: portrait = a black bar under the item name as wide as the name, count right-aligned in it;
+        landscape = a small black box on the right of the tile, beside the name.
+   Mock: no box, count in the bottom-right corner, bold, with the same dark text-shadow the tile
+   names use so it stays readable over the item image.
+   Target: #equipBody .quick .slot .q  (the Backpack count is #bagGrid .slot .q and is left as is). */
+body.pwa-app[data-view="all"] #equipBody .quick .slot.ov-quick > .q {
+  position: absolute !important; right: 4px !important; bottom: 2px !important; left: auto !important; top: auto !important;
+  margin: 0 !important; padding: 0 !important; width: auto !important;
+  background: none !important; border-radius: 0 !important;
+  font-size: 12px !important; line-height: 1 !important; font-weight: 700 !important;
+  color: rgb(236, 226, 204) !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.8), 0 0 3px rgba(0,0,0,0.9) !important;
+  z-index: 3 !important;
+}
+
+/* --- countfix-backpack.css: Backpack count --- */
+/* v1.1.1 mock: Overview Backpack count -> no black box, bottom-right corner, never over the item name.
+   Now: .slot .q is an absolute bottom-right label with background rgba(0,0,0,0.45); on one-line names
+   ("Launcher Ammo", "Light Ammo") and on the last line of longer names it sits on top of the name.
+   Mock: the count keeps its bottom-right corner, loses the background and padding, and gets the same
+   dark text-shadow as countfix2.css (Quick Use). Each Backpack tile becomes a 2-column grid:
+   the name in the left column, the count in a right column sized to the count, so the name wraps
+   before it reaches the count. Tiles grow taller (min-height) when a name needs an extra line.
+   Target: #bagGrid .slot.ov-backpack only (Overview Backpack). Loot List rows and Stash are untouched. */
+body.pwa-app[data-view="all"] #bagGrid .slot.ov-backpack:not(.empty) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  column-gap: 3px !important;
+  padding-right: 5px !important;
+  min-height: 40px;
+}
+body.pwa-app[data-view="all"] #bagGrid .slot.ov-backpack > .n {
+  grid-column: 1 !important; grid-row: 1 / 3 !important;
+  align-self: center !important;
+  max-width: none !important; width: auto !important;
+  min-width: 0 !important;
+  padding-right: 0 !important;
+}
+body.pwa-app[data-view="all"] #bagGrid .slot.ov-backpack > .q {
+  position: static !important;
+  grid-column: 2 !important; grid-row: 2 !important;
+  align-self: end !important; justify-self: end !important;
+  margin: 0 !important; padding: 0 0 1px 0 !important;
+  background: none !important; border-radius: 0 !important;
+  font-size: 12px !important; line-height: 1 !important; font-weight: 700 !important;
+  color: rgb(236, 226, 204) !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.8), 0 0 3px rgba(0,0,0,0.9) !important;
+  z-index: 3 !important;
+}
+/* Portrait phones: Backpack names were limited to 2 lines in a fixed 40px row, so a 3-line name
+   ("Advanced Mechanical Components") was cut off. Allow 3 lines and let the row grow to fit. */
+@media (orientation: portrait) {
+  body.pwa-app[data-view="all"] #bagGrid { grid-template-rows: none !important; grid-auto-rows: minmax(40px, auto) !important; }
+  body.pwa-app[data-view="all"] #bagGrid .slot.ovicon > .n {
+    display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 3 !important;
+    overflow: hidden !important; max-height: none !important;
+  }
+}
+
+/* --- Safe Pocket count (same treatment as Backpack / Quick Use) --- */
+/* v1.1.1: Overview Safe Pocket count -> same treatment as Backpack / Quick Use: no black box, count in the
+   bottom-right corner with a dark text-shadow only. The tile becomes a 2-column grid (name | count), so the
+   name wraps before it reaches the count and never runs under it. Names may use up to 3 lines and the tile
+   grows to fit. Portrait: the count column is mirrored by an empty column on the left, so the centered name
+   stays centered in the tile. */
+body.pwa-app[data-view="all"] #safeBody .safe .slot:not(.empty) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  column-gap: 3px !important;
+  padding-right: 5px !important;
+}
+body.pwa-app[data-view="all"] #safeBody .safe .slot > .n {
+  grid-column: 1 !important; grid-row: 1 / 3 !important;
+  align-self: center !important;
+  max-width: none !important; width: auto !important; min-width: 0 !important;
+  display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 3 !important;
+  overflow: hidden !important; white-space: normal !important; max-height: none !important;
+}
+body.pwa-app[data-view="all"] #safeBody .safe .slot > .q {
+  position: static !important;
+  grid-column: 2 !important; grid-row: 2 !important;
+  align-self: end !important; justify-self: end !important;
+  margin: 0 !important; padding: 0 0 1px 0 !important;
+  background: none !important; border-radius: 0 !important;
+  font-size: 12px !important; line-height: 1 !important; font-weight: 700 !important;
+  color: rgb(236, 226, 204) !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.8), 0 0 3px rgba(0,0,0,0.9) !important;
+  z-index: 3 !important;
+}
+@media (orientation: portrait) {
+  body.pwa-app[data-view="all"] #safeBody .safe .slot:not(.empty) {
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+  }
+  body.pwa-app[data-view="all"] #safeBody .safe .slot:not(.empty)::after {
+    content: ""; grid-column: 1; grid-row: 1 / 3; width: var(--ovc-qw, 0px);
+  }
+  body.pwa-app[data-view="all"] #safeBody .safe .slot > .n { grid-column: 2 !important; }
+  body.pwa-app[data-view="all"] #safeBody .safe .slot > .q { grid-column: 3 !important; }
+}
+/* Narrow tiles: a long word ("Components") can be wider than the name column and spill under the count.
+   Slightly smaller names on small portrait phones (Backpack) and smaller landscape phones (Safe Pocket). */
+@media (max-width: 390px) and (orientation: portrait) {
+  body.pwa-app[data-view="all"] #bagGrid .slot.ov-backpack > .n { font-size: 11px !important; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 880px) {
+  body.pwa-app[data-view="all"] #safeBody .safe .slot > .n { font-size: 12px !important; }
+}

@@ -585,6 +585,89 @@
   }
 
   // ---------- DOM Wire-up ----------
+
+  // ==================== v1.1.1: landscape phone Overview, layout option C ====================
+  // On landscape phones the Overview sections under the top row (Equipped Loadout | Backpack) are
+  // grouped into two independent columns: left = Safe Pocket, Raid Status, Tracked Resources;
+  // right = Quest Loot, Up Next. Each moved section gets a comment marker left in its original place,
+  // so outside the landscape Overview (portrait, iPad, other tabs) every section is put back exactly
+  // where it was. Runs again after every re-render / resize / rotation / tab change.
+  var ovCMq = window.matchMedia ? window.matchMedia("(orientation: landscape) and (max-height: 560px)") : null;
+  var ovCMarks = {};
+  var ovCBusy = false;
+  function ovCMark(key, el) {
+    if (ovCMarks[key] && ovCMarks[key].parentNode) return;
+    var m = document.createComment("ovc-" + key);
+    el.parentNode.insertBefore(m, el);
+    ovCMarks[key] = m;
+  }
+  function ovCRestore(key, el) {
+    var m = ovCMarks[key];
+    if (!el || !m || !m.parentNode) return;
+    if (m.nextSibling !== el) m.parentNode.insertBefore(el, m.nextSibling);
+  }
+  function ovCCol(main, name) {
+    var c = main.querySelector(":scope > .ovcol-" + name);
+    if (!c) { c = document.createElement("div"); c.className = "ovcol ovcol-" + name; main.appendChild(c); }
+    return c;
+  }
+  function ovCOrder(col, list) {
+    // keep the sections in this order inside the column (Raid Status is created lazily, after the others)
+    list = list.filter(Boolean);
+    // in order (other nodes in the column, e.g. #o7wrap, are ignored); only move when needed, otherwise
+    // every move would retrigger the observer and loop
+    var kids = Array.prototype.slice.call(col.children), idx = -1, ok = true;
+    list.forEach(function (e) { var i = kids.indexOf(e); if (i <= idx) ok = false; idx = i; });
+    if (!ok) list.forEach(function (e) { col.appendChild(e); });
+  }
+  function overviewColumnsC() {
+    if (ovCBusy || !document.body.classList.contains("pwa-app")) return;
+    var main = document.querySelector(".main");
+    var safe = document.getElementById("pSafe"), wish = document.getElementById("pWish"), check = document.getElementById("pCheck");
+    var status = document.getElementById("o7status"), up = document.getElementById("o7up");
+    if (!main || !safe || !wish || !check) return;
+    var on = !!(ovCMq && ovCMq.matches) && document.body.getAttribute("data-view") === "all";
+    ovCBusy = true;
+    try {
+      if (on) {
+        ovCMark("safe", safe); ovCMark("wish", wish); ovCMark("check", check);
+        if (status) ovCMark("status", status);
+        if (up) ovCMark("up", up);
+        var L = ovCCol(main, "left"), R = ovCCol(main, "right");
+        // the widget puts #o7wrap next to Safe Pocket; if that happened while Safe Pocket was grouped,
+        // #o7wrap ended up inside a column. In landscape it belongs directly in .main.
+        var wrap0 = document.getElementById("o7wrap");
+        if (wrap0 && wrap0.parentElement && wrap0.parentElement.classList.contains("ovcol")) main.appendChild(wrap0);
+        ovCOrder(L, [safe, status, check]);
+        ovCOrder(R, [wish, up]);
+      } else {
+        ovCRestore("safe", safe); ovCRestore("wish", wish); ovCRestore("check", check);
+        ovCRestore("status", status); ovCRestore("up", up);
+        // In landscape the widget moves #o7wrap into .main; if it rotated back while the sections were
+        // grouped, it may have put #o7wrap next to Safe Pocket inside a column. Put it back where the
+        // widget keeps it in this orientation.
+        var wrap = document.getElementById("o7wrap");
+        var phonePortrait = window.innerWidth < 768 && window.innerHeight >= window.innerWidth;
+        if (wrap && wrap.parentElement && (wrap.parentElement.classList.contains("ovcol") || (phonePortrait && wrap.parentElement === main))) {
+          if (window.innerWidth >= 768 && window.innerHeight > window.innerWidth) document.getElementById("sideFull").insertAdjacentElement("beforebegin", wrap);
+          else safe.insertAdjacentElement("afterend", wrap);
+        }
+        main.querySelectorAll(":scope > .ovcol").forEach(function (c) { if (!c.children.length) c.remove(); });
+      }
+    } finally { ovCBusy = false; }
+  }
+  function initOverviewColumnsC() {
+    overviewColumnsC();
+    if (ovCMq) {
+      if (ovCMq.addEventListener) ovCMq.addEventListener("change", overviewColumnsC); else if (ovCMq.addListener) ovCMq.addListener(overviewColumnsC);
+    }
+    window.addEventListener("resize", function () { setTimeout(overviewColumnsC, 0); });
+    window.addEventListener("orientationchange", function () { setTimeout(overviewColumnsC, 0); });
+    if (window.MutationObserver) {
+      new MutationObserver(function () { overviewColumnsC(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-view"] });
+    }
+  }
+
   function init() {
     wireKeyWarnings();
     var sBtn = document.getElementById("settingsBtn");
@@ -717,6 +800,7 @@
     }
 
     new MutationObserver(syncBottomBar).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+    initOverviewColumnsC();
     syncBottomBar();
     initPullToRefresh();
     initSheetSwipe();
