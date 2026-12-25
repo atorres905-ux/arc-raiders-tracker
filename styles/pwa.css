@@ -3019,3 +3019,36 @@ body.pwa-app[data-view="all"] #safeBody .safe .slot > .q {
   body.pwa-app[data-view="all"] .main > .col.cEquip > #pEquip,
   body.pwa-app[data-view="all"] .main > .col.cBag > #pBag { flex: 1 1 auto !important; }
 }
+
+/* ---- v1.1.5: Overview Quest Loot / Tracked Resources rows open the item detail sheet (approved mockup) ----
+   Rows tagged .ovdet by decorateOverviewLists() in widget.js. Only the tap affordance is styled here;
+   the detail sheet keeps its existing styling. */
+body.pwa-app[data-view="all"] #wishList .wrow.qloot.ovdet,
+body.pwa-app[data-view="all"] #checkList .trow.ovdet {
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(255, 138, 31, 0.18);
+  position: relative;
+  padding-right: 22px;
+}
+body.pwa-app[data-view="all"] #wishList .wrow.qloot.ovdet:active,
+body.pwa-app[data-view="all"] #checkList .trow.ovdet:active {
+  background-color: rgba(255, 138, 31, 0.10);
+}
+/* small chevron at the right edge hints the row opens details */
+body.pwa-app[data-view="all"] #wishList .wrow.qloot.ovdet::after,
+body.pwa-app[data-view="all"] #checkList .trow.ovdet::after {
+  content: "\203A";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8d8a84;
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+}
+body.pwa-app[data-view="all"] #wishList .wrow.qloot.ovdet:focus-visible,
+body.pwa-app[data-view="all"] #checkList .trow.ovdet:focus-visible {
+  outline: 2px solid #ff8a1f;
+  outline-offset: -2px;
+}

@@ -345,6 +345,7 @@
     if (a[5] > 0 && mode !== "sm") h += '<div class="sub">Augmented slots: ' + a[5] + " (augment-locked)</div>";
     $("equipBody").innerHTML = h;
     decorateOverview();
+    decorateOverviewLists();
     renderUpNext();
   }
 
@@ -379,6 +380,7 @@
     g.style.gridTemplateColumns = "repeat(" + best + ",1fr)";
     g.style.gridTemplateRows = "repeat(" + Math.ceil(n / best) + ", minmax(0, 1fr))";
     decorateOverview();
+    decorateOverviewLists();
   }
 
   function renderSafe() {
@@ -532,6 +534,7 @@
     renderQuestTabV2(view);
     decorateLootTiles();
     decorateOverview();
+    decorateOverviewLists();
     // Small: side column shows summary tiles unless wishlist view
     var sm = mode === "sm";
     $("compactSide").classList.toggle("hidden", !sm || view === "wishlist");
@@ -1943,6 +1946,31 @@
       var idx = Number(el.getAttribute("data-idx")) || 0, e = (p.safe || [])[idx];
       if (e) { el.setAttribute("data-detail", catalogId(e.id, itemName(e.id))); el.setAttribute("data-detailc", e.c || 1); }
     });
+  }
+
+  // v1.1.5: Overview Quest Loot and Tracked Resources rows open the same item detail sheet as the
+  // Loot List tab (approved mockup mockups/v114/detail). decorateLootTiles() only tags those rows on the
+  // Loot List tab, so on Overview they get data-detail here. Runs on every render, so it survives sync.
+  function decorateOverviewLists() {
+    if (document.body.getAttribute("data-view") !== "all") return;
+    var wl = $("wishList"), cl = $("checkList");
+    if (wl) {
+      var rows = questLootRows();
+      wl.querySelectorAll(".wrow.qloot").forEach(function (el, i) {
+        var r = rows[i]; if (!r) return;
+        el.setAttribute("data-detail", catalogId(r.itemId, r.name));
+        el.classList.add("ovdet");
+      });
+    }
+    if (cl) {
+      var trs = trackedRows().rows;
+      cl.querySelectorAll(".trow[data-track]").forEach(function (el, i) {
+        var r = trs[i]; if (!r) return;
+        el.setAttribute("data-detail", catalogId(r.t.id, r.name));
+        el.setAttribute("data-detailtrack", r.i);
+        el.classList.add("ovdet");
+      });
+    }
   }
 
   // ---------- Loot List tab tiles ----------
