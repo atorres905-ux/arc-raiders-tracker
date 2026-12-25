@@ -104,6 +104,11 @@
       lvlLine(cur, cur + 1) + '<div class="o3row" data-m="' + reqs.length + '">' + tiles + "</div>");
   }
 
+  var IPAD_PORTRAIT = "(min-width: 768px) and (orientation: portrait)";
+  var IPAD_LANDSCAPE = "(min-width: 1024px) and (min-height: 600px) and (orientation: landscape) and (max-aspect-ratio: 2/1)";
+  function ipadWorkshop() {
+    try { return window.matchMedia(IPAD_PORTRAIT).matches || window.matchMedia(IPAD_LANDSCAPE).matches; } catch (e) { return false; }
+  }
   function render() {
     if (!ensureSection()) return;
     if (!isWork()) return;
@@ -114,6 +119,12 @@
     // Extra stations from the catalog only appear once live data reports a level for them.
     Object.keys(cat()).forEach(function (k) { if (ids.indexOf(k) < 0 && lv && lv[k] !== undefined) ids.push(k); });
     if (lv) Object.keys(lv).forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
+    // v1.1.3: iPad Workshop option B - stations still being upgraded first (original order), maxed stations after.
+    // Done here on every render, so the order follows live levels after each sync. Phones keep the original order.
+    if (ipadWorkshop()) {
+      var isMaxed = function (id) { var m = cat()[id]; return !!(lv && lv[id] !== undefined && m && m.maxLevel && lv[id] >= m.maxLevel); };
+      ids = ids.filter(function (id) { return !isMaxed(id); }).concat(ids.filter(isMaxed));
+    }
     var ready = 0, prog = 0, maxed = 0;
     ids.forEach(function (id) {
       var m = cat()[id]; if (!lv || lv[id] === undefined) return;
@@ -153,6 +164,10 @@
     render();
     setInterval(function () { if (isWork()) render(); }, 2000);
     window.addEventListener("resize", function () { lastHtml = ""; if (isWork()) render(); });
+    // v1.1.3: re-render when the viewport crosses into or out of the iPad layout so the order follows.
+    [IPAD_PORTRAIT, IPAD_LANDSCAPE].forEach(function (q) {
+      try { var mq = window.matchMedia(q); var f = function () { lastHtml = ""; if (isWork()) render(); }; if (mq.addEventListener) mq.addEventListener("change", f); else if (mq.addListener) mq.addListener(f); } catch (e) {}
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   window.__arcWorkshop = { render: function () { lastHtml = ""; render(); }, levels: levels };
