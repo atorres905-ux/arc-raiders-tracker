@@ -2930,3 +2930,92 @@ body.pwa-app[data-view="all"] #safeBody .safe .slot > .q {
   body.pwa-app .hdr .brand .logo { width: 196px !important; height: 22px !important; }
   body.pwa-app .hdr #tabs .tab { min-height: 54px !important; height: 54px !important; }
 }
+
+/* ---- v1.1.4: iPad header overlap fixes ----
+   1024x1366 portrait and narrow iPad landscape (1024-1179px wide) do not have room for logo + sync pill +
+   six tabs + weight + gear on one row, so the tabs overlapped the pill and the weight. There the tabs move
+   to their own second row, centred, and the weight sits next to the gear on the first row.
+   768px portrait: the Workshop tab ran under the gear; slightly tighter tab padding lets every tab fit. */
+@media (min-width: 1024px) and (orientation: portrait),
+       (min-width: 1024px) and (max-width: 1179px) and (min-height: 600px) and (orientation: landscape) and (max-aspect-ratio: 2/1) {
+  body.pwa-app .hdr {
+    flex-wrap: wrap !important;
+    row-gap: 6px !important;
+    align-items: center !important;
+  }
+  body.pwa-app[data-mode] .hdr #tabs {
+    order: 10 !important;
+    flex: 0 0 100% !important;
+    width: 100%;
+    justify-content: center !important;
+    overflow: visible !important;
+  }
+  body.pwa-app .hdr #weight {
+    margin-left: auto !important;
+  }
+  body.pwa-app .hdr .pwa-gear { margin-left: 0 !important; }
+  /* whole-pixel tab height on the second row */
+  body.pwa-app .hdr #tabs .tab { height: 44px !important; min-height: 44px !important; }
+}
+@media (min-width: 1024px) and (orientation: portrait) {
+  body.pwa-app .hdr #tabs .tab { height: 46px !important; min-height: 46px !important; }
+}
+@media (min-width: 768px) and (max-width: 799px) and (orientation: portrait) and (min-height: 561px) {
+  body.pwa-app .hdr #tabs .tab { padding-left: 5px !important; padding-right: 5px !important; }
+  body.pwa-app .hdr #tabs { gap: 3px !important; overflow-x: visible !important; }
+}
+
+/* ---- v1.1.4: iPad Overview fixes ----
+   iPad landscape (>= 1024px wide, >= 600px tall) and 1024px-wide portrait were outside the earlier
+   "(max-width: 1023px), (max-height: 560px)" rule that lets the Equipped Loadout / Quick Use grids keep
+   their content height, so those tiles were squeezed to the 46px minimum: "Looting Mk. 2" and
+   "Torrente II" lost their second line. Let the tiles grow to fit their text.
+   Backpack: long words ("Launcher") were wider than the name column and were cut mid-word; break them
+   only when they cannot fit, and use fewer, wider columns on iPad portrait. */
+@media (min-width: 1024px) and (min-height: 561px) {
+  body.pwa-app .main #equipBody .equip,
+  body.pwa-app .main #equipBody .quick {
+    flex: 0 0 auto !important;
+    min-height: auto !important;
+    height: auto !important;
+    grid-auto-rows: auto !important;
+  }
+  body.pwa-app .main #equipBody .equip .slot { min-height: 46px; height: auto !important; }
+  body.pwa-app .main #equipBody .quick .slot { min-height: 40px; height: auto !important; }
+  body.pwa-app .main #pEquip,
+  body.pwa-app .main #equipBody { height: auto !important; min-height: auto !important; flex-shrink: 0 !important; }
+  body.pwa-app[data-view="all"] #equipBody .equip .slot > .n,
+  body.pwa-app[data-view="all"] #equipBody .equip .slot > .k,
+  body.pwa-app[data-view="all"] #equipBody .quick .slot > .n {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+/* iPad portrait: the Backpack sits in a half-width column and the automatic column choice gave 3 columns
+   (8 on 1024px-wide portrait), so long words were cut. Use 2 wider columns (4 on 1024px-wide portrait). */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  body.pwa-app[data-view="all"] #bagGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+/* 744px-wide iPad portrait (iPad mini): Equipped Loadout and Backpack stack full width; 5-6 automatic
+   columns cut names ("Launche", "Mechanical Componen"). 4 columns keep names whole. */
+@media (min-width: 700px) and (max-width: 767px) and (orientation: portrait) and (min-height: 561px) {
+  body.pwa-app[data-view="all"] #bagGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 1024px) and (orientation: portrait) {
+  body.pwa-app[data-view="all"] #bagGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+/* iPad landscape Backpack: allow up to 3 lines so long names ("Advanced Mechanical Components") are not cut. */
+@media (min-width: 1024px) and (min-height: 600px) and (orientation: landscape) and (max-aspect-ratio: 2/1) {
+  body.pwa-app[data-view="all"] #bagGrid .slot.ovicon > .n {
+    display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 3 !important;
+    overflow: hidden !important; white-space: normal !important; max-height: none !important;
+  }
+}
+/* iPad portrait: with 2 Backpack columns the Backpack is taller than Equipped Loadout; stretch Equipped Loadout
+   to the same height so the row ends evenly instead of leaving an empty block under it. */
+@media (min-width: 768px) and (orientation: portrait) {
+  body.pwa-app[data-view="all"] .main > .col.cEquip,
+  body.pwa-app[data-view="all"] .main > .col.cBag { align-self: stretch !important; display: flex !important; flex-direction: column !important; }
+  body.pwa-app[data-view="all"] .main > .col.cEquip > #pEquip,
+  body.pwa-app[data-view="all"] .main > .col.cBag > #pBag { flex: 1 1 auto !important; }
+}
