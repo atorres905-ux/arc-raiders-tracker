@@ -3052,3 +3052,12 @@ body.pwa-app[data-view="all"] #checkList .trow.ovdet:focus-visible {
   outline: 2px solid #ff8a1f;
   outline-offset: -2px;
 }
+
+/* ---- v1.1.6: crisp strip behind the status bar ----
+   The 9px accent stripes (.stripes) are fixed at top: 0, above everything (z-index 60), so on the
+   home-screen app (black-translucent status bar) they sat inside the status-bar strip, on top of the
+   solid safe-area cover (body::before, z-index 39). iPadOS draws that strip frosted, which smeared the
+   bright stripes into a brown blur across the top of the screen. Paint the solid opaque #0c0f13 cover
+   above the stripes, only as tall as the status-bar inset, so the strip behind the status bar is plain
+   dark and the stripes keep their place. With no safe-area inset (sat = 0) the cover has no height. */
+body.pwa-app::before { height: var(--sat); z-index: 61; }
