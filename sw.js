@@ -1,5 +1,5 @@
 /* ARC Raiders Tracker PWA Service Worker */
-const CACHE_NAME = "arc-raiders-pwa-v1.1.6";
+const CACHE_NAME = "arc-raiders-pwa-v1.1.7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -19,7 +19,9 @@ const CORE_ASSETS = [
   "./resources/quest-catalog.js",
   "./resources/item-catalog.js",
   "./resources/map-events-catalog.js",
-  "./resources/hideout-catalog.js"
+  "./resources/hideout-catalog.js",
+  "./resources/projects-catalog.js",
+  "./scripts/projects-tab.js"
 ];
 
 self.addEventListener("install", (event) => {

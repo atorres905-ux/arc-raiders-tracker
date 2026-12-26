@@ -267,7 +267,7 @@
 
   function currentView(mode) {
     if (state.tab === "stash") return "stash";
-    if (state.tab === "map" || state.tab === "workshop") return state.tab;
+    if (state.tab === "map" || state.tab === "workshop" || state.tab === "projects") return state.tab;
     if (state.tab === "quests") return "quests";
     if (state.tab) return state.tab;
     if (settings.view === "wishlist") return "wishlist";
@@ -311,7 +311,7 @@
     var big = mode === "lg" || mode === "xl";
     // v1.2.7: MAP and WORKSHOP are native tabs (no post-render injection), so the active
     // highlight is correct from the first paint, including after a reload in iCUE.
-    var tabs = [["all", "Overview"], ["wishlist", "Loot List"], ["stash", "Stash"], ["quests", "Quest"], ["map", "Map"], ["workshop", "Workshop"]];
+    var tabs = [["all", "Overview"], ["wishlist", "Loot List"], ["stash", "Stash"], ["quests", "Quest"], ["map", "Map"], ["workshop", "Workshop"], ["projects", "Projects"]];
     var th = "";
     tabs.forEach(function (t) {
       var on = view === t[0] || (t[0] === "loadout" && view === "all");
@@ -547,7 +547,7 @@
   var API_BASE = "https://arctracker.io";
   var LIVE_FIELD = "arcRaidersLive";
   var remoteItems = {};
-  var live = { loadout: null, stash: null, stashMeta: null, quests: null, syncedAt: 0, error: null, syncing: false, stashError: null, hideout: null, hideoutAt: 0, hideoutError: null };
+  var live = { loadout: null, stash: null, stashMeta: null, quests: null, syncedAt: 0, error: null, syncing: false, stashError: null, hideout: null, hideoutAt: 0, hideoutError: null, projects: null, projectsAt: 0, projectsError: null, projectsErrorCode: null };
   var syncTimer = null, syncTimerKey = "", syncSeq = 0;
   var stashCat = "all", stashQuery = "", stashPage = 0;
 
@@ -580,6 +580,7 @@
         live.loadout = L.loadout || null; live.stash = L.stash || null; live.stashMeta = L.stashMeta || null;
         live.quests = L.quests || null; live.questProgress = L.questProgress || null; live.syncedAt = L.syncedAt || 0;
         live.hideout = L.hideout || null; live.hideoutAt = L.hideoutAt || 0;
+        live.projects = L.projects || null; live.projectsAt = L.projectsAt || 0;
         remoteItems = L.items || {};
       }
     } catch (e) {}
@@ -588,7 +589,7 @@
     try {
       var key = storageKey(); var obj = {};
       try { var raw = localStorage.getItem(key); if (raw) obj = JSON.parse(raw) || {}; } catch (e) { obj = {}; }
-      obj[LIVE_FIELD] = { loadout: live.loadout, stash: live.stash, stashMeta: live.stashMeta, quests: live.quests, questProgress: live.questProgress || null, syncedAt: live.syncedAt, items: remoteItems, hideout: live.hideout || null, hideoutAt: live.hideoutAt || 0 };
+      obj[LIVE_FIELD] = { loadout: live.loadout, stash: live.stash, stashMeta: live.stashMeta, quests: live.quests, questProgress: live.questProgress || null, syncedAt: live.syncedAt, items: remoteItems, hideout: live.hideout || null, hideoutAt: live.hideoutAt || 0, projects: live.projects || null, projectsAt: live.projectsAt || 0 };
       localStorage.setItem(key, JSON.stringify(obj));
     } catch (e) {}
   }
@@ -1214,6 +1215,106 @@
     }).filter(function (q) { return q.name && !q.done; });
   }
 
+  // v1.2.9: user projects progress. Docs: GET /api/v2/user/projects (projects:read) -> { data, meta }.
+  // Defensive parser accepting map or array shapes, integer or array completedPhases, and optional per-item progress.
+  function parseProjects(raw) {
+    var d = payload(raw);
+    var byId = {};
+    function normId(k) { return String(k || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); }
+    function addOne(idKey, v) {
+      if (v === null || v === undefined) return;
+      if (typeof v === "number" && isFinite(v)) {
+        var nk0 = normId(idKey);
+        if (nk0) byId[nk0] = { id: idKey || nk0, phasesDone: Math.max(0, Math.floor(v)), currentPhase: Math.max(1, Math.floor(v) + 1), completed: false, remainingByItem: null };
+        return;
+      }
+      if (!isObj(v)) return;
+      var id = String(pick(v, ["projectId", "project_id", "id", "slug", "key"]) || idKey || "").trim();
+      if (!id) return;
+      var key = normId(id);
+      var name = pick(v, ["name", "title"]);
+      if (isObj(name)) name = name.en || name["en-US"] || "";
+      var cp = pick(v, ["completedPhases", "completed_phases", "phasesDone", "phases_done", "completedSteps"]);
+      var phasesDone = 0;
+      if (Array.isArray(cp)) phasesDone = cp.length;
+      else if (typeof cp === "number" && isFinite(cp)) phasesDone = Math.max(0, Math.floor(cp));
+      else if (Array.isArray(v.phases)) {
+        v.phases.forEach(function (ph) { if (ph && (ph.completed || ph.done || ph.status === "completed")) phasesDone++; });
+      }
+      var phasesTotal = Number(pick(v, ["phasesTotal", "phases_total", "totalPhases", "total_phases"])) || (Array.isArray(v.phases) ? v.phases.length : 0);
+      var curPhase = Number(pick(v, ["currentPhase", "current_phase", "activePhase", "phase"])) || 0;
+      if (!curPhase && phasesDone >= 0) curPhase = phasesDone + 1;
+      if (!phasesDone && curPhase > 1) phasesDone = curPhase - 1;
+      var completed = !!(pick(v, ["completed", "isCompleted", "done"]) || (phasesTotal > 0 && phasesDone >= phasesTotal));
+      var running = pick(v, ["running", "active", "enabled"]);
+      var history = !!pick(v, ["history", "archived", "disabled", "expired"]);
+      if (running === false) history = true;
+      var rem = null;
+      var itemLists = [pick(v, ["remainingItems", "remaining_items", "neededItems", "needed_items", "items", "requirements"])];
+      if (Array.isArray(v.phases)) {
+        v.phases.forEach(function (ph) {
+          if (!ph || !isObj(ph)) return;
+          var pn = Number(ph.phase || ph.step || ph.number) || 0;
+          if (pn === curPhase) {
+            var pi = pick(ph, ["remainingItems", "neededItems", "items", "requirements", "contributions"]);
+            if (pi) itemLists.push(pi);
+          }
+        });
+      }
+      itemLists.forEach(function (list) {
+        if (!list) return;
+        if (Array.isArray(list)) {
+          list.forEach(function (it) {
+            if (!isObj(it)) return;
+            var iid = String(pick(it, ["itemId", "item_id", "id", "slug"]) || "");
+            if (!iid) return;
+            var need = pick(it, ["remaining", "stillNeeded", "still_needed", "needed", "missing"]);
+            var req = pick(it, ["required", "quantity", "total"]);
+            var turned = pick(it, ["submitted", "turnedIn", "turned_in", "contributed", "progress", "current"]);
+            var val = null;
+            if (typeof need === "number" && isFinite(need)) val = Math.max(0, need);
+            else if (typeof req === "number" && typeof turned === "number" && isFinite(req) && isFinite(turned)) val = Math.max(0, req - turned);
+            else if (it.completed === true || it.done === true) val = 0;
+            if (val !== null) { if (!rem) rem = {}; rem[iid] = val; }
+          });
+        } else if (isObj(list)) {
+          Object.keys(list).forEach(function (ik) {
+            var val = list[ik];
+            if (typeof val === "number" && isFinite(val)) { if (!rem) rem = {}; rem[ik] = Math.max(0, val); }
+          });
+        }
+      });
+      byId[key] = {
+        id: id,
+        name: name ? String(name) : "",
+        phasesDone: phasesDone,
+        phasesTotal: phasesTotal,
+        currentPhase: curPhase,
+        currentPhaseName: String(pick(v, ["currentPhaseName", "current_phase_name"]) || ""),
+        completed: completed,
+        running: running !== false && !history,
+        history: history,
+        remainingByItem: rem,
+        updatedAt: String(pick(v, ["updated", "updatedAt", "updated_at"]) || "")
+      };
+    }
+    function walk(x) {
+      if (!x) return;
+      if (Array.isArray(x)) { x.forEach(function (el) { addOne("", el); }); return; }
+      if (!isObj(x)) return;
+      var nested = ["projects", "userProjects", "user_projects", "progress", "items", "data"];
+      for (var i = 0; i < nested.length; i++) {
+        if (x[nested[i]] !== undefined && (Array.isArray(x[nested[i]]) || isObj(x[nested[i]]))) { walk(x[nested[i]]); return; }
+      }
+      Object.keys(x).forEach(function (k) {
+        if (k === "meta" || k === "pagination" || k === "syncedAt" || k === "version") return;
+        addOne(k, x[k]);
+      });
+    }
+    walk(d);
+    return { byId: byId };
+  }
+
   function apiGet(path) {
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
@@ -1283,6 +1384,7 @@
     //    (>= 3 requests per remaining 15s tick + reserve), stash & quests are fetched every tick too,
     //    so stash changes show up within 15s instead of 30s.
     var wantStash = true, wantQuests = true, wantHideout = true;
+    var wantProjects = true;
     if (!manualTap) {
       bgTick++;
       // v1.2.7 hideout: every 6th background tick (plus the first tick of a session).
@@ -1302,9 +1404,12 @@
         //  Per 6 ticks (90s, 40 groups/hr): loadout 6 + stash 2 + quests 2 + hideout 1 = 11 -> 440/hr.
         if (wantHideout) { wantStash = false; wantQuests = false; }
       }
+      // v1.1.7 projects: fetched on the same ticks as hideout (manual sync always fetches it).
+      // Budget at 15s: per 6 ticks loadout 6 + stash 2 + quests 2 + hideout 1 + projects 1 = 12 -> 480/hr.
+      wantProjects = wantHideout;
       if (wantStash) lastStashQuestsAt = now;
     }
-    if (!manualTap && rl.remaining != null && rl.remaining < (wantStash ? 3 : 1) + (wantHideout ? 1 : 0) + 2) {
+    if (!manualTap && rl.remaining != null && rl.remaining < (wantStash ? 3 : 1) + (wantHideout ? 1 : 0) + (wantProjects ? 1 : 0) + 2) {
       rl.lowBudget = true;
       live.error = { code: "rate", label: "RATE LIMITED" };
       render(); return Promise.resolve();
@@ -1316,10 +1421,11 @@
       apiGet("/api/v2/user/loadout?locale=en"),
       wantStash ? apiGet("/api/v2/user/stash?locale=en&page=1&per_page=500&sort=slot") : Promise.resolve(null),
       wantQuests ? apiGet("/api/v2/user/quests?locale=en") : Promise.resolve(null),
-      wantHideout ? apiGet("/api/v2/user/hideout?locale=en") : Promise.resolve(null)
+      wantHideout ? apiGet("/api/v2/user/hideout?locale=en") : Promise.resolve(null),
+      wantProjects ? apiGet("/api/v2/user/projects?locale=en") : Promise.resolve(null)
     ]).then(function (rs) {
       if (seq !== syncSeq) return;
-      var lo = rs[0], st = rs[1], qu = rs[2], ho = rs[3];
+      var lo = rs[0], st = rs[1], qu = rs[2], ho = rs[3], pr = rs[4];
       rs.forEach(noteRate);
       var loErr = classify(lo), stErr = wantStash ? classify(st) : null, quErr = wantQuests ? classify(qu) : null;
       // stash pagination (more than 500 stacks)
@@ -1351,6 +1457,26 @@
           if (!hoErr) { try { var hp = parseHideout(ho.json); if (Object.keys(hp).length) { live.hideout = hp; live.hideoutAt = Date.now(); } live.hideoutError = null; } catch (e) { live.hideoutError = "DATA ERROR"; } }
           else live.hideoutError = hoErr.label;
           // hideout failures never override the main sync status (e.g. key without hideout:read scope)
+        }
+        if (wantProjects && pr) {
+          var prErr = classify(pr);
+          if (!prErr) {
+            try {
+              var pp = parseProjects(pr.json);
+              live.projects = pp;
+              live.projectsAt = Date.now();
+              live.projectsError = null;
+              live.projectsErrorCode = null;
+            } catch (e) {
+              live.projectsError = "DATA ERROR";
+              live.projectsErrorCode = "parse";
+            }
+          } else {
+            live.projectsError = prErr.label;
+            live.projectsErrorCode = prErr.code;
+          }
+          // projects failures (e.g. 403 missing projects:read scope) never override main sync status
+          saveLive();
         }
         // status: surface the first real failure of loadout, stash or quests (404 "no data" on one
         // endpoint alone is not an error if another endpoint returned data)
@@ -2745,6 +2871,7 @@
     openItemDetail: function (id, opts) { return openItemDetail(catalogId(id), opts); },
     catalogId: function (id, nm) { return catalogId(id, nm); },
     itemName: function (id) { return itemName(id); },
+    itemRar: function (id) { return itemRar(id); },
     iconUrl: function (id) { return itemIconUrl(id); },
     owned: function () { return ownedCounts(); },
     qkey: function (s) { return qkey(s); },
